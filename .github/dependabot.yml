@@ -4,6 +4,8 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
+    # 保留分组配置，停用自动版本更新 PR。
+    open-pull-requests-limit: 0
     groups:
       patch-updates:
         patterns:
