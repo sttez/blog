@@ -18,7 +18,32 @@ export interface Project {
 	visitUrl?: string; // 添加前往项目链接字段
 }
 
+export const YINJI_URL = "https://footprintmatrix.xyz/";
+
 export const projectsData: Project[] = [
+	{
+		id: "yinji",
+		title: "印记",
+		description:
+			"印记（Yinji）是我的个人影像档案。按城市找足迹，按时间翻合集，按题材看作品。照片和视频可以一起收藏，也可以单独分享一趟旅程。",
+		image: "",
+		category: "web",
+		techStack: [
+			"React 19",
+			"TypeScript",
+			"Spring Boot 3.2",
+			"MySQL",
+			"Vite",
+			"Tailwind CSS",
+			"ECharts",
+			"MyBatis-Plus",
+			"FFmpeg",
+		],
+		status: "in-progress",
+		visitUrl: YINJI_URL,
+		startDate: "2026-11-18",
+		tags: ["摄影", "影像档案", "足迹地图", "全栈"],
+	},
 	{
 		id: "momentify",
 		title: "Momentify",

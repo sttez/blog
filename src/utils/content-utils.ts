@@ -42,10 +42,9 @@ async function getRawSortedPosts() {
 			}
 		}
 
-		// 否则按发布日期排序
-		const dateA = new Date(a.data.published);
-		const dateB = new Date(b.data.published);
-		return dateA > dateB ? -1 : 1;
+		// 同时发布的系列文章按文件名中的序号排列，避免构建时读取顺序影响目录。
+		return b.data.published.getTime() - a.data.published.getTime()
+			|| a.id.localeCompare(b.id);
 	});
 	return sorted;
 }

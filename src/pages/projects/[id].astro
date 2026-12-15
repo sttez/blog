@@ -108,16 +108,16 @@ function formatDate(date: Date) {
             <a
               href={`/posts/${post.id.replace(/\.md$/, '')}/`}
               aria-label={post.data.title}
-              class="group btn-plain !block h-10 w-full rounded-lg hover:text-[initial]"
+              class="group btn-plain !block w-full rounded-lg hover:text-[initial]"
             >
-              <div class="flex flex-row justify-start items-center h-full">
+              <div class="flex items-center min-h-11">
                 <!-- date -->
-                <div class="w-[15%] md:w-[10%] transition text-sm text-right text-50">
+                <div class="shrink-0 whitespace-nowrap tabular-nums text-sm text-right text-50">
                   {formatDate(post.data.published)}
                 </div>
 
                 <!-- dot and line -->
-                <div class="w-[15%] md:w-[10%] relative dash-line h-full flex items-center">
+                <div class="w-7 md:w-10 shrink-0 relative dash-line self-stretch flex items-center">
                   <div
                     class="transition-all mx-auto w-1 h-1 rounded group-hover:h-5
                            bg-[oklch(0.5_0.05_var(--hue))] group-hover:bg-[var(--primary)]
@@ -130,9 +130,9 @@ function formatDate(date: Date) {
 
                 <!-- post title -->
                 <div
-                  class="w-[70%] md:max-w-[65%] md:w-[65%] text-left font-bold
+                  class="min-w-0 flex-1 text-left font-bold
                          group-hover:translate-x-1 transition-all group-hover:text-[var(--primary)]
-                         text-75 pr-8 whitespace-nowrap overflow-ellipsis overflow-hidden"
+                         text-75 py-2 pr-2 md:pr-6 break-words"
                 >
                   {post.data.title}
                 </div>

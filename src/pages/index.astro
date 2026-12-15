@@ -11,7 +11,7 @@ const latestPosts = [...allPosts]
     .slice(0, 3);
 
 // 精选项目
-const featuredIds = ["mindhub", "micro-expression-recognizer", "ciyuanju"];
+const featuredIds = ["yinji", "mindhub", "micro-expression-recognizer", "ciyuanju"];
 const featuredProjects = projectsData.filter(p => featuredIds.includes(p.id));
 ---
 
@@ -65,7 +65,7 @@ const featuredProjects = projectsData.filter(p => featuredIds.includes(p.id));
                    before:absolute before:top-1/2 before:-translate-y-1/2 before:-left-4 onload-animation">
             精选项目
         </h2>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             {featuredProjects.map((project) => (
                 <a href={`/projects/#${project.id}`}
                    class="card-base p-5 hover:shadow-lg transition-shadow duration-300 group block">

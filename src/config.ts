@@ -15,6 +15,7 @@ import type {
 	SiteConfig,
 } from "./types/config";
 import { LinkPreset } from "./types/config";
+import { YINJI_URL } from "./data/projects";
 
 // 移除i18n导入以避免循环依赖
 
@@ -242,6 +243,12 @@ export const navBarConfig: NavBarConfig = {
 			icon: "material-symbols:work",
 		},
 		{
+			name: "影像",
+			url: YINJI_URL,
+			icon: "material-symbols:photo-library",
+			external: true,
+		},
+		{
 			name: "技能",
 			url: "/skills/",
 			icon: "material-symbols:psychology",
@@ -272,6 +279,11 @@ export const profileConfig: ProfileConfig = {
 			name: "GitHub",
 			icon: "fa6-brands:github",
 			url: "https://github.com/sttez",
+		},
+		{
+			name: "印记 · 个人影像档案",
+			icon: "material-symbols:photo-library",
+			url: YINJI_URL,
 		},
 		{
 			name: "Email",

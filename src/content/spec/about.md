@@ -2,6 +2,8 @@
 
 > AI 开发工程师
 >
+> 也喜欢用摄影记录旅行和日常。我的照片和视频收在[印记](https://footprintmatrix.xyz/)里。
+>
 > 📧 aoui_zh@163.com &nbsp;|&nbsp; 📱 &nbsp;|&nbsp; GitHub: [sttez](https://github.com/sttez)
 
 ---
@@ -37,6 +39,14 @@
 ---
 
 ## 项目经历
+
+### 印记 · Yinji　|　个人影像档案　[查看项目 →](/projects/#yinji)
+
+`2026.11 - 至今`　　技术栈：`React` `TypeScript` `ECharts` `Spring Boot` `MyBatis-Plus` `MySQL` `FFmpeg`
+
+- 以一次拍摄为单位管理照片、动图和视频，提供足迹地图、时间长廊和作品墙三种浏览方式
+- 实现 HEIC 分块拼接、照片方向校正和 HDR 转 SDR 预览，支持按合集设置公开、私密或密码分享
+- 用隔离数据验证查询优化，记录与编程 Agent 协作时的任务拆解、测试和交接过程。[阅读开发手记 →](/projects/yinji/)
 
 ### MindHub　|　AI 知识工作台　[查看项目 →](/projects/#mindhub)
 
