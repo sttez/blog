@@ -4,6 +4,7 @@ import { navBarConfig, siteConfig } from "../config";
 import { LinkPresets } from "../constants/link-presets";
 import { LinkPreset, type NavBarLink } from "../types/config";
 import { url } from "../utils/url-utils";
+import { siteImage } from "../utils/site-images";
 import LayoutSwitchButton from "./LayoutSwitchButton.svelte";
 import LightDarkSwitch from "./LightDarkSwitch.svelte";
 import MobileTOC from "./MobileTOC.svelte";
@@ -14,6 +15,7 @@ import DropdownMenu from "./widget/DropdownMenu.astro";
 import NavMenuPanel from "./widget/NavMenuPanel.astro";
 
 const className = Astro.props.class;
+const logo = await siteImage(siteConfig.navbarTitle?.icon || "assets/home/home.png", 96, 90);
 
 // 获取导航栏透明模式配置
 const navbarTransparentMode =
@@ -43,7 +45,7 @@ let links: NavBarLink[] = navBarConfig.links.map(
                 {/* 使用navbarTitle配置或默认配置 */}
                 {siteConfig.navbarTitle ? (
                     <>
-                        <img src={url(siteConfig.navbarTitle.icon || "/assets/home/home.png")} alt={siteConfig.navbarTitle.text} class="h-[1.75rem] w-[1.75rem] mb-1 mr-2 object-contain" loading="lazy" />
+                        <img src={logo} alt={siteConfig.navbarTitle.text} class="h-[1.75rem] w-[1.75rem] mb-1 mr-2 object-contain" decoding="async" />
                         <span class="dark:text-white text-black">{siteConfig.navbarTitle.text}</span>
                     </>
                 ) : (

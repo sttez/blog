@@ -68,6 +68,27 @@ export type PostForList = {
 	data: CollectionEntry<"posts">["data"] & { project: string };
 	url?: string; // 预计算的文章 URL
 };
+
+// 仅公开归档与卡片所用字段。不要将正文、密码和渲染缓存序列化到页面。
+export async function getArchivePosts() {
+	const posts = await getRawSortedPosts();
+	initPostIdMap(posts);
+	return posts.map((post) => {
+		const { title, tags, category, project, published, description, pinned, image, encrypted } = post.data;
+		const meta = post.rendered?.metadata?.frontmatter as
+			| { words?: number; excerpt?: string }
+			| undefined;
+		return {
+			url: getPostUrl(post),
+			title, tags, category, project, pinned,
+			published: published.toISOString().slice(0, 10),
+			description: description || (!encrypted && meta?.excerpt) || "",
+			words: meta?.words,
+			image,
+			filePath: post.filePath,
+		};
+	});
+}
 export async function getSortedPostsList(): Promise<PostForList[]> {
 	const sortedFullPosts = await getRawSortedPosts();
 

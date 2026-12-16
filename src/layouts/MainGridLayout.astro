@@ -9,7 +9,7 @@ import type { MarkdownHeading } from "astro";
 import { Icon } from "astro-icon/components";
 import FullscreenWallpaper from "../components/misc/FullscreenWallpaper.astro";
 import IconifyLoader from "../components/misc/IconifyLoader.astro";
-import ImageWrapper from "../components/misc/ImageWrapper.astro";
+import { wallpaperImages } from "../utils/site-images";
 import TypewriterText from "../components/TypewriterText.astro";
 import TOC from "../components/widget/TOC.astro";
 import {
@@ -41,63 +41,22 @@ interface Props {
 	headings?: MarkdownHeading[];
 }
 
-// 类型守卫函数
-// const isBannerSrcObject = (
-// 	src:
-// 		| string
-// 		| string[]
-// 		| { desktop?: string | string[]; mobile?: string | string[] },
-// ): src is { desktop?: string | string[]; mobile?: string | string[] } => {
-// 	return (
-// 		typeof src === "object" &&
-// 		src !== null &&
-// 		!Array.isArray(src) &&
-// 		("desktop" in src || "mobile" in src)
-// 	);
-// };
-
-// 获取banner图片的辅助函数
-const getBannerImages = async () => {
-	let bannerSrc = siteConfig.banner.src;
-
-	// 如果启用了图片API，获取API图片
-	if (siteConfig.banner.imageApi?.enable && siteConfig.banner.imageApi?.url) {
-		try {
-			const response = await fetch(siteConfig.banner.imageApi.url);
-			const text = await response.text();
-			const apiImages = text.split("\n").filter((line) => line.trim());
-
-			if (apiImages.length > 0) {
-				bannerSrc = apiImages;
-			}
-		} catch (error) {
-			console.warn("Failed to fetch images from API:", error);
-		}
+const api = siteConfig.banner.imageApi;
+let remoteImages: string[] = [];
+if (api?.enable && api.url) {
+	try {
+		const response = await fetch(api.url);
+		if (!response.ok) throw new Error(String(response.status));
+		remoteImages = (await response.text()).split("\n").map(line => line.trim()).filter(Boolean);
+	} catch (error) {
+		console.warn("横幅图片 API 不可用，使用本地配置", error);
 	}
+}
 
-	if (
-		typeof bannerSrc === "object" &&
-		bannerSrc !== null &&
-		!Array.isArray(bannerSrc) &&
-		("desktop" in bannerSrc || "mobile" in bannerSrc)
-	) {
-		const srcObj = bannerSrc as {
-			desktop?: string | string[];
-			mobile?: string | string[];
-		};
-		return {
-			desktop: srcObj.desktop || srcObj.mobile || "",
-			mobile: srcObj.mobile || srcObj.desktop || "",
-		};
-	}
-	// 如果是字符串或字符串数组，同时用于桌面端和移动端
-	return {
-		desktop: bannerSrc,
-		mobile: bannerSrc,
-	};
-};
-
-const bannerImages = await getBannerImages();
+const bannerImages = await wallpaperImages(remoteImages.length ? remoteImages : siteConfig.banner.src);
+const fullscreenImages = remoteImages.length || fullscreenWallpaperConfig.src === siteConfig.banner.src
+	? undefined
+	: await wallpaperImages(fullscreenWallpaperConfig.src);
 
 const {
 	title,
@@ -207,17 +166,11 @@ const transparentClass = shouldEnableTransparency
 
 <Layout title={title} banner={banner} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle} postSlug={postSlug}>
 
-<script is:inline define:vars={{navbarTransparentMode: siteConfig.banner?.navbar?.transparentMode || "semi", defaultWallpaperMode: siteConfig.wallpaperMode.defaultMode, defaultPostListLayout: siteConfig.postListLayout?.defaultMode || "list"}}>
+<script is:inline define:vars={{BANNER_HEIGHT, navbarTransparentMode: siteConfig.banner?.navbar?.transparentMode || "semi", defaultWallpaperMode: siteConfig.wallpaperMode.defaultMode, defaultPostListLayout: siteConfig.postListLayout?.defaultMode || "list"}}>
 	// 立即执行，在页面渲染前应用壁纸模式和布局模式，避免闪烁
 	(function() {
 		const wallpaperMode = localStorage.getItem('wallpaperMode') || defaultWallpaperMode;
 		const body = document.body;
-		
-		// 定义 banner 高度常量（与 constants.ts 保持一致）
-		// const BANNER_HEIGHT = 35;
-		// const BANNER_HEIGHT_EXTEND = 30;
-		// const BANNER_HEIGHT_HOME = BANNER_HEIGHT + BANNER_HEIGHT_EXTEND;
-		// const MAIN_PANEL_OVERLAPS_BANNER_HEIGHT = 3.5;
 		
 		// 立即应用 body 类，确保首次渲染就是正确的状态
 		switch(wallpaperMode) {
@@ -527,8 +480,7 @@ const transparentClass = shouldEnableTransparency
 	}
 </script>
 
-<!-- 全屏壁纸 - 始终渲染，通过 JS 控制显示隐藏 -->
-<FullscreenWallpaper config={fullscreenWallpaperConfig} />
+<FullscreenWallpaper config={fullscreenWallpaperConfig} images={fullscreenImages} />
 
 <!-- 全局图标加载器 -->
 <IconifyLoader />
@@ -541,78 +493,47 @@ const transparentClass = shouldEnableTransparency
     </div>
 </div>
 
-<!-- Banner - 始终渲染，通过 JS 控制显示隐藏 -->
-<div id="banner-wrapper" class={`absolute z-10 w-full transition duration-700 overflow-hidden ${mobileNonHomeBannerClass}`} style={`top: -${BANNER_HEIGHT_EXTEND}vh`}>
+<!-- 保留横幅布局，按当前模式和视口加载图片 -->
+<div id="banner-wrapper" class={`absolute z-10 w-full transition duration-700 overflow-hidden ${mobileNonHomeBannerClass}`}
+     style={{ top: `-${BANNER_HEIGHT_EXTEND}vh`, touchAction: siteConfig.banner.carousel?.enable ? "pan-y pinch-zoom" : undefined }}>
 
-    {(bannerImages.desktop && Array.isArray(bannerImages.desktop) && bannerImages.desktop.length > 1) || (bannerImages.mobile && Array.isArray(bannerImages.mobile) && bannerImages.mobile.length > 1) ? (
-        <!-- Carousel mode for multiple images -->
-        <div id="banner-carousel" class="relative h-full w-full">
-            <ul class="carousel-list h-full w-full">
-                {Math.max(
-                    Array.isArray(bannerImages.desktop) ? bannerImages.desktop.length : 0,
-                    Array.isArray(bannerImages.mobile) ? bannerImages.mobile.length : 0
-                ) && Array.from({ length: Math.max(
-                    Array.isArray(bannerImages.desktop) ? bannerImages.desktop.length : 0,
-                    Array.isArray(bannerImages.mobile) ? bannerImages.mobile.length : 0
-                ) }).map((_, index) => {
-                    // 确保至少有一个平台有对应索引的图片
-                    const hasDesktopImage = Array.isArray(bannerImages.desktop) && bannerImages.desktop[index];
-                    const hasMobileImage = Array.isArray(bannerImages.mobile) && bannerImages.mobile[index];
-                    
-                    // 如果两个平台都没有对应索引的图片，跳过这个轮播项
-                    if (!hasDesktopImage && !hasMobileImage) {
-                        return null;
-                    }
-                    
-                    return (
-                        <li class={`carousel-item absolute inset-0 transition-all duration-500 ${index === 0 ? 'opacity-100 scale-100' : 'opacity-0 scale-110'}`}>
-                            <!-- Mobile: use mobile-specific images with same logic as desktop -->
-                            {hasMobileImage && (
-                                <ImageWrapper 
-                                    alt={`Mobile banner image ${index + 1}`} 
-                                    class:list={["block lg:hidden object-cover h-full w-full transition-transform duration-500 ease-out"]}
-                                    src={Array.isArray(bannerImages.mobile) ? bannerImages.mobile[index] : (typeof bannerImages.mobile === 'string' ? bannerImages.mobile : '')} 
-                                    position={siteConfig.banner.position}
-                                    loading={index === 0 ? "eager" : "lazy"}
-                                />
-                            )}
-                            <!-- Desktop: use desktop-specific images -->
-                            {hasDesktopImage && (
-                                <ImageWrapper 
-                                    alt={`Desktop banner image ${index + 1}`} 
-                                    class:list={["hidden lg:block object-cover h-full w-full transition-transform duration-500 ease-out"]}
-                                    src={Array.isArray(bannerImages.desktop) ? bannerImages.desktop[index] : (typeof bannerImages.desktop === 'string' ? bannerImages.desktop : '')} 
-                                    position={siteConfig.banner.position}
-                                    loading={index === 0 ? "eager" : "lazy"}
-                                />
-                            )}
-                        </li>
-                    );
-                }).filter(Boolean)}
-            </ul>
-        </div>
-    ) : (
-        <!-- Single image mode -->
-            <div class="relative h-full w-full">
-                <!-- Mobile: use mobile-specific image with same logic as desktop -->
-                <ImageWrapper 
-                    alt="Mobile banner image of the blog" 
-                    class:list={["block lg:hidden object-cover h-full w-full transition duration-700 opacity-100"]}
-                    src={(Array.isArray(bannerImages.mobile) ? bannerImages.mobile[0] : (typeof bannerImages.mobile === 'string' ? bannerImages.mobile : '')) || (Array.isArray(bannerImages.desktop) ? bannerImages.desktop[0] : (typeof bannerImages.desktop === 'string' ? bannerImages.desktop : '')) || ''} 
-                    position={siteConfig.banner.position}
-                    loading="eager"
-                />
-                <!-- Desktop: use desktop-specific image -->
-                <ImageWrapper 
-                    id="banner" 
-                    alt="Desktop banner image of the blog" 
-                    class:list={["hidden lg:block object-cover h-full transition duration-700 opacity-100"]}
-                    src={(Array.isArray(bannerImages.desktop) ? bannerImages.desktop[0] : (typeof bannerImages.desktop === 'string' ? bannerImages.desktop : '')) || (Array.isArray(bannerImages.mobile) ? bannerImages.mobile[0] : (typeof bannerImages.mobile === 'string' ? bannerImages.mobile : '')) || ''} 
-                    position={siteConfig.banner.position}
-                    loading="eager"
-                />
+    <div id="banner-carousel" class="relative h-full w-full" aria-hidden="true"
+         data-images={JSON.stringify(bannerImages)}
+         data-interval={siteConfig.banner.carousel?.enable ? siteConfig.banner.carousel.interval : 0}
+         style={{ objectPosition: siteConfig.banner.position }}>
+        {[0, 1].map(i => (
+            <div data-slide class:list={["carousel-item absolute inset-0 overflow-hidden",
+                i === 0 ? "opacity-100 scale-100" : "opacity-0 scale-110"]}>
             </div>
-    )}
+        ))}
+        <div class="absolute inset-0 dark:bg-black/10 pointer-events-none"></div>
+        <!-- 在模块加载前取首张可见横幅。没有 src 的候选图不会被浏览器预扫描下载。 -->
+        <script is:inline>
+            (() => {
+                const root = document.currentScript.parentElement;
+                const desktop = matchMedia("(min-width: 1280px)").matches;
+                if (!document.body.classList.contains("enable-banner") ||
+                    (!desktop && root.closest(".mobile-hide-banner")) || !Number(root.dataset.interval)) return;
+                const files = JSON.parse(root.dataset.images);
+                const src = (desktop ? files.desktop : files.mobile)[0];
+                if (!src) return;
+                const first = new Image();
+                first.alt = "";
+                first.className = "h-full w-full object-cover";
+                first.style.objectPosition = root.style.objectPosition;
+                first.fetchPriority = "high";
+                first.src = src;
+                root.querySelector("[data-slide]").append(first);
+            })();
+        </script>
+        <noscript>
+            <picture>
+                <source media="(min-width: 1280px)" srcset={bannerImages.desktop[0]} />
+                <img class="absolute inset-0 h-full w-full object-cover" alt=""
+                     src={isHomePage ? bannerImages.mobile[0] : "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="} />
+            </picture>
+        </noscript>
+    </div>
     
     <!-- Home page text overlay -->
     {siteConfig.banner.homeText?.enable && (

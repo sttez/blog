@@ -36,7 +36,7 @@ interface Props {
 	postSlug?: string;
 }
 
-let { title, banner, description, lang, setOGTypeArticle, postSlug } =
+let { title, description, lang, setOGTypeArticle, postSlug } =
 	Astro.props;
 
 // apply a class to the body element to decide the height of the banner, only used for initial page load
@@ -55,42 +55,6 @@ const navbarTransparentMode =
 // 判断是否应该显示顶部高光效果（只在full和semifull模式下显示）
 const shouldShowTopHighlight =
 	navbarTransparentMode === "full" || navbarTransparentMode === "semifull";
-
-// 获取默认banner图片的辅助函数
-const getDefaultBanner = (): string => {
-	const src = siteConfig.banner.src;
-	if (typeof src === "string") {
-		return src;
-	}
-	if (Array.isArray(src)) {
-		return src[0] || "";
-	}
-	if (src && typeof src === "object") {
-		// 优先使用desktop，如果没有则使用mobile
-		const desktopSrc = src.desktop;
-		const mobileSrc = src.mobile;
-		if (typeof desktopSrc === "string") {
-			return desktopSrc;
-		}
-		if (Array.isArray(desktopSrc) && desktopSrc.length > 0) {
-			return desktopSrc[0];
-		}
-		if (typeof mobileSrc === "string") {
-			return mobileSrc;
-		}
-		if (Array.isArray(mobileSrc) && mobileSrc.length > 0) {
-			return mobileSrc[0];
-		}
-	}
-	return "";
-};
-
-if (!banner || typeof banner !== "string" || banner.trim() === "") {
-	banner = getDefaultBanner();
-}
-
-// TODO don't use post cover as banner for now
-banner = getDefaultBanner();
 
 const enableBanner = !!siteConfig.banner.src;
 
@@ -420,7 +384,7 @@ if (siteConfig.font) {
 </style>
 
 <script>
-	import { siteConfig } from "../config";
+	import { initWallpaper } from "../scripts/wallpaper";
 	import { widgetConfigs } from "../config";
 	import { initSakura } from "../utils/sakura-manager";
 
@@ -480,176 +444,7 @@ if (siteConfig.font) {
 	}
 
 	initializePanelManager();
-
-	function showBanner() {
-		requestAnimationFrame(() => {
-			const banner = document.getElementById("banner");
-			if (banner) {
-				banner.classList.remove("opacity-0", "scale-105");
-			}
-
-			const mobileBanner = document.querySelector(
-				'.block.lg\\:hidden[alt="Mobile banner image of the blog"]',
-			);
-			if (mobileBanner && !document.getElementById("banner-carousel")) {
-				mobileBanner.classList.remove("opacity-0", "scale-105");
-				mobileBanner.classList.add("opacity-100");
-			}
-
-			const carousel = document.getElementById("banner-carousel");
-			if (carousel) {
-				initCarousel();
-			}
-		});
-	}
-
-	function initCarousel() {
-		const carouselItems = document.querySelectorAll(".carousel-item");
-		const isMobile = window.innerWidth < 1024;
-		const validItems = Array.from(carouselItems).filter((item) => {
-			if (isMobile) {
-				return item.querySelector(".block.lg\\:hidden");
-			} else {
-				return item.querySelector(".hidden.lg\\:block");
-			}
-		});
-
-		if (validItems.length > 1 && !siteConfig.banner.carousel?.enable) {
-			carouselItems.forEach((item) => {
-				item.classList.add("opacity-0", "scale-110");
-				item.classList.remove("opacity-100", "scale-100");
-			});
-
-			const randomIndex = Math.floor(Math.random() * validItems.length);
-			const randomItem = validItems[randomIndex];
-			randomItem.classList.add("opacity-100", "scale-100");
-			randomItem.classList.remove("opacity-0", "scale-110");
-			return;
-		}
-
-		if (validItems.length > 1 && siteConfig.banner.carousel?.enable) {
-			let currentIndex = 0;
-			const interval = siteConfig.banner.carousel?.interval || 6;
-			let carouselInterval: any;
-			let isPaused = false;
-
-			let startX = 0;
-			let startY = 0;
-			let isSwiping = false;
-
-			const carousel = document.getElementById("banner-carousel");
-
-			function switchToSlide(index: number) {
-				const currentItem = validItems[currentIndex];
-				currentItem.classList.remove("opacity-100", "scale-100");
-				currentItem.classList.add("opacity-0", "scale-110");
-
-				currentIndex = index;
-
-				const nextItem = validItems[currentIndex];
-				nextItem.classList.add("opacity-100", "scale-100");
-				nextItem.classList.remove("opacity-0", "scale-110");
-			}
-
-			carouselItems.forEach((item) => {
-				item.classList.add("opacity-0", "scale-110");
-				item.classList.remove("opacity-100", "scale-100");
-			});
-
-			if (validItems.length > 0) {
-				validItems[0].classList.add("opacity-100", "scale-100");
-				validItems[0].classList.remove("opacity-0", "scale-110");
-			}
-
-			if (carousel && "ontouchstart" in window) {
-				carousel.addEventListener(
-					"touchstart",
-					(e) => {
-						startX = e.touches[0].clientX;
-						startY = e.touches[0].clientY;
-						isSwiping = false;
-						isPaused = true;
-						clearInterval(carouselInterval);
-					},
-					{ passive: true },
-				);
-
-				carousel.addEventListener(
-					"touchmove",
-					(e) => {
-						if (!startX || !startY) return;
-
-						const diffX = Math.abs(e.touches[0].clientX - startX);
-						const diffY = Math.abs(e.touches[0].clientY - startY);
-
-						if (diffX > diffY && diffX > 30) {
-							isSwiping = true;
-							e.preventDefault();
-						}
-					},
-					{ passive: false },
-				);
-
-				carousel.addEventListener(
-					"touchend",
-					(e) => {
-						if (!startX || !startY || !isSwiping) {
-							isPaused = false;
-							startCarousel();
-							return;
-						}
-
-						const endX = e.changedTouches[0].clientX;
-						const diffX = startX - endX;
-
-						if (Math.abs(diffX) > 50) {
-							if (diffX > 0) {
-								const nextIndex =
-									(currentIndex + 1) % validItems.length;
-								switchToSlide(nextIndex);
-							} else {
-								const prevIndex =
-									(currentIndex - 1 + validItems.length) %
-									validItems.length;
-								switchToSlide(prevIndex);
-							}
-						}
-
-						startX = 0;
-						startY = 0;
-						isSwiping = false;
-						isPaused = false;
-						startCarousel();
-					},
-					{ passive: true },
-				);
-			}
-
-			function startCarousel() {
-				clearInterval(carouselInterval);
-				carouselInterval = setInterval(() => {
-					if (!isPaused) {
-						const nextIndex =
-							(currentIndex + 1) % validItems.length;
-						switchToSlide(nextIndex);
-					}
-				}, interval * 1000);
-			}
-
-			if (carousel) {
-				carousel.addEventListener("mouseenter", () => {
-					isPaused = true;
-					clearInterval(carouselInterval);
-				});
-				carousel.addEventListener("mouseleave", () => {
-					isPaused = false;
-					startCarousel();
-				});
-			}
-
-			startCarousel();
-		}
-	}
+	initWallpaper();
 
 	// Sakura particles (disabled by default in config)
 	function setupSakura() {
@@ -760,12 +555,10 @@ if (siteConfig.font) {
 	// DOMContentLoaded: initialize features
 	if (document.readyState === "loading") {
 		document.addEventListener("DOMContentLoaded", () => {
-			showBanner();
 			initFancybox();
 			checkKatex();
 		});
 	} else {
-		showBanner();
 		initFancybox();
 		checkKatex();
 	}
