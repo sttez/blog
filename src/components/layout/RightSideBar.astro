@@ -75,14 +75,14 @@ const hasHeadings = headings && headings.length > 0;
   }
 </style>
 
-<script is:inline>
+<script>
 (function() {
-  var toc = document.getElementById('article-toc-float');
+  const toc = document.getElementById('article-toc-float');
   if (!toc) return;
 
   var threshold = 400;
 
-  function onScroll() {
+  const onScroll = () => {
     if (window.scrollY > threshold) {
       toc.classList.add('show');
     } else {

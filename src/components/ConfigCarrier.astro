@@ -1,6 +1,6 @@
 ---
 
-import { expressiveCodeConfig, siteConfig } from "../config";
+import { expressiveCodeConfig, siteConfig, umamiConfig } from "../config";
 ---
 
 <!-- 全局配置载体 -->
@@ -15,10 +15,7 @@ import { expressiveCodeConfig, siteConfig } from "../config";
     depth: tocDepth,
     useJapaneseBadge: tocUseJapaneseBadge
   };
-  
-  // 添加调试信息
-  console.log('TOC Config:', window.siteConfig.toc);
 </script>
 
 <!-- 引入Umami Share工具脚本 -->
-<script is:inline src="/js/umami-share.js"></script>
+{umamiConfig.enabled && <script is:inline src="/optional/umami-share.js"></script>}

@@ -6,6 +6,29 @@ export function initWallpaper() {
 	const fullscreen = document.querySelector<HTMLElement>("[data-fullscreen-wallpaper]");
 	if (!banner || !fullscreen) return;
 
+	const wrapper = document.getElementById("banner-wrapper")!;
+	const navbar = document.getElementById("navbar");
+	const transparency = navbar?.dataset.transparentMode || "semi";
+	const motion = matchMedia("(prefers-reduced-motion: reduce)");
+	let inView = true;
+
+	function applyMode() {
+		const enabled = document.body.classList.contains("enable-banner");
+		const full = document.body.classList.contains("wallpaper-transparent");
+		wrapper.style.display = enabled ? "block" : "none";
+		fullscreen!.style.display = full ? "block" : "none";
+		document.querySelector<HTMLElement>(".absolute.w-full.z-30.pointer-events-none")?.style.removeProperty("top");
+		if (!navbar) return;
+		if (enabled) {
+			delete navbar.dataset.dynamicTransparent;
+			navbar.dataset.transparentMode = transparency;
+			window.initSemifullScrollDetection?.();
+		} else {
+			delete navbar.dataset.transparentMode;
+			navbar.dataset.dynamicTransparent = full ? "semi" : "none";
+		}
+	}
+
 	const desktop = matchMedia("(min-width: 1280px)");
 	const images: Images = JSON.parse(banner.dataset.images!);
 	const wallpapers: Images = fullscreen.dataset.images
@@ -16,26 +39,38 @@ export function initWallpaper() {
 	const sync = () => {
 		stop?.();
 		stop = undefined;
+		const visible = !document.hidden && inView && document.body.classList.contains("enable-banner")
+			&& (desktop.matches || !wrapper.classList.contains("mobile-hide-banner"));
+		wrapper.toggleAttribute("data-paused", !visible || motion.matches);
 		if (document.hidden || !navigator.onLine) return;
 
 		const device = desktop.matches ? "desktop" : "mobile";
 		if (document.body.classList.contains("wallpaper-transparent")) {
-			stop = startCarousel(fullscreen, wallpapers[device], true);
-		} else if (document.body.classList.contains("enable-banner")
-			&& (desktop.matches || !banner.closest(".mobile-hide-banner"))) {
-			stop = startCarousel(banner, images[device], false);
+			stop = startCarousel(fullscreen, wallpapers[device], true, motion.matches);
+		} else if (visible) {
+			stop = startCarousel(banner, images[device], false, motion.matches);
 		}
 	};
 
 	desktop.addEventListener("change", sync);
-	window.addEventListener("wallpaper-mode-change", sync);
+	motion.addEventListener("change", sync);
+	window.addEventListener("wallpaper-mode-change", () => {
+		applyMode();
+		sync();
+	});
+	applyMode();
+	new IntersectionObserver(([entry]) => {
+		if (entry.isIntersecting === inView) return;
+		inView = entry.isIntersecting;
+		if (document.body.classList.contains("enable-banner")) sync();
+	}).observe(wrapper);
 	window.addEventListener("offline", sync);
 	window.addEventListener("online", sync);
 	document.addEventListener("visibilitychange", sync);
 	sync();
 }
 
-function startCarousel(root: HTMLElement, sources: string[], fullscreen: boolean) {
+function startCarousel(root: HTMLElement, sources: string[], fullscreen: boolean, reducedMotion: boolean) {
 	if (!sources.length) return;
 	const layers = root.querySelectorAll<HTMLElement>("[data-slide]");
 	const interval = Number(root.dataset.interval) * 1000;
@@ -69,7 +104,7 @@ function startCarousel(root: HTMLElement, sources: string[], fullscreen: boolean
 	}
 
 	function schedule() {
-		if (paused || !interval || sources.length < 2 || current < 0) return;
+		if (reducedMotion || paused || !interval || sources.length < 2 || current < 0) return;
 		// 在切换前约四分之一周期开始下载，慢连接也不会先清空当前画面。
 		const lead = Math.min(1000, interval / 4);
 		timer = window.setTimeout(() => advance(1, lead), interval - lead);

@@ -160,68 +160,40 @@ const umamiBaseUrl = umamiConfig.baseUrl || "";
     </script>
 )}
 
-<script is:inline>
-(function() {
-    function init() {
-        var triggers = document.querySelectorAll('.email-trigger');
-        if (!triggers.length) return;
-        triggers.forEach(function(trigger) {
-            if (trigger.dataset.bound) return;
-            trigger.dataset.bound = '1';
-            var popover = trigger.nextElementSibling;
-            trigger.addEventListener('click', function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-                var allPopovers = document.querySelectorAll('.email-popover');
-                for (var i = 0; i < allPopovers.length; i++) {
-                    if (allPopovers[i] !== popover) allPopovers[i].classList.add('hidden');
-                }
-                popover.classList.toggle('hidden');
-            });
-            var copyBtn = popover.querySelector('.email-copy-btn');
-            var copyIcon = popover.querySelector('.email-copy-icon');
-            var copyText = popover.querySelector('.email-copy-text');
-            copyBtn.addEventListener('click', function(e) {
-                e.stopPropagation();
-                var email = copyBtn.getAttribute('data-email');
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(email).then(function() {
-                        copyIcon.classList.add('hidden');
-                        copyText.classList.remove('hidden');
-                        setTimeout(function() {
-                            copyIcon.classList.remove('hidden');
-                            copyText.classList.add('hidden');
-                        }, 1500);
-                    });
-                } else {
-                    var ta = document.createElement('textarea');
-                    ta.value = email;
-                    ta.style.position = 'fixed';
-                    ta.style.opacity = '0';
-                    document.body.appendChild(ta);
-                    ta.select();
-                    document.execCommand('copy');
-                    document.body.removeChild(ta);
-                    copyIcon.classList.add('hidden');
-                    copyText.classList.remove('hidden');
-                    setTimeout(function() {
-                        copyIcon.classList.remove('hidden');
-                        copyText.classList.add('hidden');
-                    }, 1500);
-                }
-            });
+<script>
+    function hideEmails() {
+        document.querySelectorAll(".email-popover").forEach(popover => popover.classList.add("hidden"));
+    }
+    for (const trigger of document.querySelectorAll(".email-trigger")) {
+        const popover = trigger.nextElementSibling;
+        if (!popover) continue;
+        trigger.addEventListener("click", event => {
+            event.stopPropagation();
+            const opening = popover.classList.contains("hidden");
+            hideEmails();
+            popover.classList.toggle("hidden", !opening);
         });
-        document.addEventListener('click', function() {
-            var allPopovers = document.querySelectorAll('.email-popover');
-            for (var i = 0; i < allPopovers.length; i++) {
-                allPopovers[i].classList.add('hidden');
+        popover.addEventListener("click", event => event.stopPropagation());
+        const copy = popover.querySelector<HTMLElement>(".email-copy-btn");
+        const icon = popover.querySelector(".email-copy-icon");
+        const label = popover.querySelector(".email-copy-text");
+        if (!copy || !icon || !label) continue;
+        copy.addEventListener("click", async () => {
+            try {
+                await navigator.clipboard.writeText(copy.dataset.email || "");
+                label.textContent = "已复制";
+            } catch {
+                const address = popover.querySelector(".select-all");
+                if (address) window.getSelection()?.selectAllChildren(address);
+                label.textContent = "请手动复制";
             }
+            icon.classList.add("hidden");
+            label.classList.remove("hidden");
+            window.setTimeout(() => {
+                icon.classList.remove("hidden");
+                label.classList.add("hidden");
+            }, 1500);
         });
     }
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', init);
-    } else {
-        init();
-    }
-})();
+    document.addEventListener("click", hideEmails);
 </script>

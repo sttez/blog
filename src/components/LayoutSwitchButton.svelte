@@ -1,6 +1,6 @@
 <script lang="ts">
 import { onMount } from "svelte";
-import { sidebarLayoutConfig, siteConfig } from "../config";
+import { siteConfig } from "../config";
 
 export let currentLayout: "list" | "grid" = "list";
 
@@ -8,34 +8,20 @@ let mounted = false;
 let isSmallScreen = false;
 let isSwitching = false;
 
-// 检查是否启用双侧边栏
-const isBothSidebars = sidebarLayoutConfig.position === "both";
-
-function checkScreenSize() {
-	isSmallScreen = window.innerWidth < 1200;
-	if (isSmallScreen) {
-		currentLayout = "list";
-	}
-}
-
 onMount(() => {
+	const small = matchMedia("(max-width: 1199px)");
+	const sync = () => {
+		isSmallScreen = small.matches;
+		const saved = localStorage.getItem("postListLayout");
+		currentLayout = saved === "list" || saved === "grid" ? saved : siteConfig.postListLayout.defaultMode;
+	};
+	sync();
 	mounted = true;
-	checkScreenSize();
-
-	// 从localStorage读取用户偏好，如果没有则使用传入的默认值
-	const savedLayout = localStorage.getItem("postListLayout");
-	if (savedLayout && (savedLayout === "list" || savedLayout === "grid")) {
-		currentLayout = savedLayout;
-	} else {
-		// 如果没有保存的偏好，使用传入的默认布局（从props）
-		// currentLayout已经在声明时设置了默认值
-	}
-
-	// 监听窗口大小变化
-	window.addEventListener("resize", checkScreenSize);
-
+	small.addEventListener("change", sync);
+	window.addEventListener("storage", sync);
 	return () => {
-		window.removeEventListener("resize", checkScreenSize);
+		small.removeEventListener("change", sync);
+		window.removeEventListener("storage", sync);
 	};
 });
 
@@ -58,83 +44,6 @@ function switchLayout() {
 	}, 500);
 }
 
-// 监听布局变化事件
-onMount(() => {
-	const handleCustomEvent = (
-		event: CustomEvent<{ layout: "list" | "grid" }>,
-	) => {
-		currentLayout = event.detail.layout;
-	};
-
-	window.addEventListener("layoutChange", handleCustomEvent as EventListener);
-
-	return () => {
-		window.removeEventListener(
-			"layoutChange",
-			handleCustomEvent as EventListener,
-		);
-	};
-});
-
-// 监听PostPage的布局初始化事件
-onMount(() => {
-	const handleLayoutInit = (
-		event: CustomEvent<{ layout: "list" | "grid" }>,
-	) => {
-		currentLayout = event.detail.layout;
-	};
-
-	const handleSwupEvent = () => {
-		// Swup页面切换时重新同步布局状态
-		setTimeout(() => {
-			console.log("Swup event - syncing layout state");
-			const savedLayout = localStorage.getItem("postListLayout");
-			if (savedLayout && (savedLayout === "list" || savedLayout === "grid")) {
-				currentLayout = savedLayout;
-			} else {
-				// 如果没有保存的布局，使用默认布局
-				const defaultLayout = siteConfig.postListLayout.defaultMode;
-				currentLayout = defaultLayout;
-			}
-		}, 200);
-	};
-
-	// 监听布局初始化事件
-	window.addEventListener("layoutInit", handleLayoutInit as EventListener);
-
-	// 监听Swup页面切换事件
-	function setupSwupListeners() {
-		if (typeof window !== "undefined" && (window as any).swup) {
-			const swup = (window as any).swup;
-
-			swup.hooks.on("content:replace", handleSwupEvent);
-			swup.hooks.on("page:view", handleSwupEvent);
-			swup.hooks.on("animation:in:end", handleSwupEvent);
-
-			console.log("Swup button listeners registered");
-		} else {
-			// 降级处理：监听普通页面切换事件
-			window.addEventListener("popstate", handleSwupEvent);
-			console.log("Fallback button listeners registered");
-		}
-	}
-
-	// 延迟设置Swup监听器，确保Swup已初始化
-	setTimeout(setupSwupListeners, 200);
-
-	return () => {
-		window.removeEventListener("layoutInit", handleLayoutInit as EventListener);
-
-		if (typeof window !== "undefined" && (window as any).swup) {
-			const swup = (window as any).swup;
-			swup.hooks.off("content:replace", handleSwupEvent);
-			swup.hooks.off("page:view", handleSwupEvent);
-			swup.hooks.off("animation:in:end", handleSwupEvent);
-		} else {
-			window.removeEventListener("popstate", handleSwupEvent);
-		}
-	};
-});
 </script>
 
 {#if mounted && siteConfig.postListLayout.allowSwitch && !isSmallScreen}

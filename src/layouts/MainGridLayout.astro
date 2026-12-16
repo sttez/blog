@@ -8,7 +8,6 @@ import SideBar from "@components/widget/SideBar.astro";
 import type { MarkdownHeading } from "astro";
 import { Icon } from "astro-icon/components";
 import FullscreenWallpaper from "../components/misc/FullscreenWallpaper.astro";
-import IconifyLoader from "../components/misc/IconifyLoader.astro";
 import { wallpaperImages } from "../utils/site-images";
 import TypewriterText from "../components/TypewriterText.astro";
 import TOC from "../components/widget/TOC.astro";
@@ -166,324 +165,19 @@ const transparentClass = shouldEnableTransparency
 
 <Layout title={title} banner={banner} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle} postSlug={postSlug}>
 
-<script is:inline define:vars={{BANNER_HEIGHT, navbarTransparentMode: siteConfig.banner?.navbar?.transparentMode || "semi", defaultWallpaperMode: siteConfig.wallpaperMode.defaultMode, defaultPostListLayout: siteConfig.postListLayout?.defaultMode || "list"}}>
-	// 立即执行，在页面渲染前应用壁纸模式和布局模式，避免闪烁
-	(function() {
-		const wallpaperMode = localStorage.getItem('wallpaperMode') || defaultWallpaperMode;
-		const body = document.body;
-		
-		// 立即应用 body 类，确保首次渲染就是正确的状态
-		switch(wallpaperMode) {
-			case 'banner':
-				body.classList.add('enable-banner');
-				body.classList.remove('wallpaper-transparent', 'no-banner-mode');
-				break;
-			case 'fullscreen':
-				body.classList.remove('enable-banner');
-				body.classList.add('wallpaper-transparent', 'no-banner-mode');
-				break;
-			case 'none':
-				body.classList.remove('enable-banner', 'wallpaper-transparent');
-				body.classList.add('no-banner-mode');
-				break;
-		}
-		
-		// 立即调整主内容区域位置和布局模式（避免闪烁和位置错误）
-		// 使用 requestAnimationFrame 确保 DOM 准备好
-		requestAnimationFrame(function() {
-			const mainContent = document.querySelector('.absolute.w-full.z-30.pointer-events-none');
-			if (mainContent) {
-				if (wallpaperMode === 'banner') {
-					// 让主内容区域从banner顶部开始，这样波浪线会自然覆盖内容上部
-					mainContent.style.top = `${BANNER_HEIGHT}vh`;
-				} else {
-					// fullscreen 或 none 模式
-					mainContent.style.top = '5.5rem';
-				}
-			}
-			
-			// 立即应用布局模式，避免闪烁
-			const mainGrid = document.getElementById('main-grid');
-			if (mainGrid) {
-				const savedLayout = localStorage.getItem('postListLayout');
-				const currentLayout = savedLayout || defaultPostListLayout;
-				mainGrid.setAttribute('data-layout-mode', currentLayout);
-				
-				// 根据布局模式显示或隐藏右侧边栏
-				const rightSidebar = document.querySelector('.right-sidebar-container');
-				if (rightSidebar) {
-					if (currentLayout === 'grid') {
-						rightSidebar.classList.add('hidden-in-grid-mode');
-					} else {
-						rightSidebar.classList.remove('hidden-in-grid-mode');
-					}
-				}
-				
-				// 同时更新文章列表容器的CSS类
-				const postListContainer = document.getElementById('post-list-container');
-				if (postListContainer) {
-					postListContainer.classList.remove('list-mode', 'grid-mode');
-					
-					if (currentLayout === 'grid') {
-						postListContainer.classList.add('grid-mode');
-						postListContainer.classList.add('grid', 'grid-cols-1', 'lg:grid-cols-2', 'gap-6');
-						postListContainer.classList.remove('flex', 'flex-col');
-					} else {
-						postListContainer.classList.add('list-mode');
-						postListContainer.classList.add('flex', 'flex-col');
-						postListContainer.classList.remove('grid', 'grid-cols-1', 'lg:grid-cols-2', 'gap-6');
-					}
-				}
-			}
-		});
-	})();
-	
-	// 根据壁纸模式动态设置 banner 和全屏壁纸的显示
-	// const wallpaperMode = localStorage.getItem('wallpaperMode') || defaultWallpaperMode;
-	
-	// 在 DOM 加载后执行
-	if (document.readyState === 'loading') {
-		document.addEventListener('DOMContentLoaded', applyWallpaperMode);
-	} else {
-		applyWallpaperMode();
+<!-- 在首张图片请求前应用已保存的壁纸模式。 -->
+<script is:inline define:vars={{ defaultMode: siteConfig.wallpaperMode.defaultMode }}>
+	function applyMode() {
+		const mode = localStorage.getItem("wallpaperMode") || defaultMode;
+		document.body.classList.toggle("enable-banner", mode === "banner");
+		document.body.classList.toggle("wallpaper-transparent", mode === "fullscreen");
+		document.body.classList.toggle("no-banner-mode", mode !== "banner");
 	}
-	
-	function applyWallpaperMode() {
-		var wallpaperMode = localStorage.getItem('wallpaperMode') || defaultWallpaperMode;
-		var bannerWrapper = document.getElementById('banner-wrapper');
-		var fullscreenWallpaper = document.querySelector('[data-fullscreen-wallpaper]');
-		var navbar = document.getElementById('navbar');
-		var body = document.body;
-		var mainContent = document.querySelector('.absolute.w-full.z-30.pointer-events-none');
-		
-		// 强制重排以确保样式正确应用
-		var forceReflow = function() {
-			void document.body.offsetHeight;
-		};
-		
-		switch(wallpaperMode) {
-			case 'banner':
-				// 显示 banner，隐藏全屏壁纸
-				if (bannerWrapper) {
-					bannerWrapper.style.display = 'block';
-				}
-				if (fullscreenWallpaper) {
-					fullscreenWallpaper.style.display = 'none';
-				}
-				// 先移除body类，避免CSS冲突
-				body.classList.remove('wallpaper-transparent');
-				body.classList.remove('no-banner-mode');
-				// 强制重排
-				forceReflow();
-				// 移除内联样式，让CSS完全接管
-				if (mainContent) {
-					mainContent.style.removeProperty('top');
-				}
-				// 再添加enable-banner类
-				body.classList.add('enable-banner');
-				// navbar 恢复原始透明模式（从 config 读取）
-				if (navbar) {
-					navbar.removeAttribute('data-dynamic-transparent');
-					// 恢复 config 中设置的 data-transparent-mode
-					navbar.setAttribute('data-transparent-mode', navbarTransparentMode);
-					// 如果是 semifull 模式，重新初始化滚动检测
-					if (navbarTransparentMode === 'semifull' && window.initSemifullScrollDetection) {
-						window.initSemifullScrollDetection();
-					}
-				}
-				// 强制重排以确保CSS变量正确更新
-				forceReflow();
-				break;
-				
-			case 'fullscreen':
-				// 隐藏 banner，显示全屏壁纸
-				if (bannerWrapper) {
-					bannerWrapper.style.display = 'none';
-				}
-				if (fullscreenWallpaper) {
-					fullscreenWallpaper.style.display = 'block';
-				}
-				// 先移除body类，避免CSS冲突
-				body.classList.remove('enable-banner');
-				// 强制重排
-				forceReflow();
-				// 移除内联样式，让CSS完全接管
-				if (mainContent) {
-					mainContent.style.removeProperty('top');
-				}
-				// 再添加wallpaper-transparent和no-banner-mode类
-				body.classList.add('wallpaper-transparent');
-				body.classList.add('no-banner-mode');
-				// navbar 强制设置为 semi 透明模式（忽略 config 配置）
-				if (navbar) {
-					navbar.setAttribute('data-dynamic-transparent', 'semi');
-					// 强制移除 config 中的 data-transparent-mode 影响
-					navbar.removeAttribute('data-transparent-mode');
-				}
-				// 强制重排以确保CSS变量正确更新
-				forceReflow();
-				break;
-				
-			case 'none':
-				// 隐藏所有壁纸
-				if (bannerWrapper) {
-					bannerWrapper.style.display = 'none';
-				}
-				if (fullscreenWallpaper) {
-					fullscreenWallpaper.style.display = 'none';
-				}
-				// 先移除body类，避免CSS冲突
-				body.classList.remove('enable-banner');
-				body.classList.remove('wallpaper-transparent');
-				// 强制重排
-				forceReflow();
-				// 移除内联样式，让CSS完全接管
-				if (mainContent) {
-					mainContent.style.removeProperty('top');
-				}
-				// 再添加no-banner-mode类
-				body.classList.add('no-banner-mode');
-				// navbar 强制设置为不透明（忽略 config 配置）
-				if (navbar) {
-					navbar.setAttribute('data-dynamic-transparent', 'none');
-					// 强制移除 config 中的 data-transparent-mode 影响
-					navbar.removeAttribute('data-transparent-mode');
-				}
-				// 强制重排以确保CSS变量正确更新
-				forceReflow();
-				break;
-		}
-	}
-	
-	// 监听壁纸模式变化，立即应用（不重载页面）
-	window.addEventListener('wallpaper-mode-change', function(_event) {
-		applyWallpaperMode();
-	});
-	
-	// 支持 Swup 页面过渡 - 在内容替换之前就应用布局，避免闪烁
-	function setupSwupLayoutSync() {
-		// @ts-ignore
-		if (typeof window !== 'undefined' && window.swup) {
-			// 关键：在 content:replace 之前（animation:out:start）就准备好布局状态
-			// @ts-ignore
-			window.swup.hooks.on('animation:out:start', function() {
-				// 保存当前布局状态，以便在新页面中立即应用
-				const savedLayout = localStorage.getItem('postListLayout');
-				if (savedLayout) {
-					// @ts-ignore
-					window.__pendingLayoutMode = savedLayout;
-				}
-			});
-			
-			// 在内容替换后立即应用布局，不等待其他脚本
-			// @ts-ignore
-			window.swup.hooks.on('content:replace', function() {
-				const mainGrid = document.getElementById('main-grid');
-				if (mainGrid) {
-					// @ts-ignore
-					const currentLayout = window.__pendingLayoutMode || localStorage.getItem('postListLayout') || defaultPostListLayout;
-					mainGrid.setAttribute('data-layout-mode', currentLayout);
-					
-					const rightSidebar = document.querySelector('.right-sidebar-container');
-					if (rightSidebar) {
-						if (currentLayout === 'grid') {
-							rightSidebar.classList.add('hidden-in-grid-mode');
-						} else {
-							rightSidebar.classList.remove('hidden-in-grid-mode');
-						}
-					}
-					
-					// 关键：同时更新文章列表容器的CSS类
-					const postListContainer = document.getElementById('post-list-container');
-					if (postListContainer) {
-						// 移除现有布局类
-						postListContainer.classList.remove('list-mode', 'grid-mode');
-						
-						if (currentLayout === 'grid') {
-							postListContainer.classList.add('grid-mode');
-							postListContainer.classList.add('grid', 'grid-cols-1', 'lg:grid-cols-2', 'gap-6');
-							postListContainer.classList.remove('flex', 'flex-col');
-						} else {
-							postListContainer.classList.add('list-mode');
-							postListContainer.classList.add('flex', 'flex-col');
-							postListContainer.classList.remove('grid', 'grid-cols-1', 'lg:grid-cols-2', 'gap-6');
-						}
-					}
-					
-					// 清除临时状态
-					// @ts-ignore
-					delete window.__pendingLayoutMode;
-				}
-			});
-			
-			return true;
-		}
-		return false;
-	}
-	
-	// 尝试立即设置，如果失败则延迟重试
-	if (!setupSwupLayoutSync()) {
-		const checkSwup = setInterval(function() {
-			if (setupSwupLayoutSync()) {
-				clearInterval(checkSwup);
-			}
-		}, 50);
-		
-		setTimeout(function() {
-			clearInterval(checkSwup);
-		}, 2000);
-	}
-	
-	// 支持 Swup 页面过渡
-	document.addEventListener('swup:page:view', function() {
-		applyWallpaperMode();
-		
-		// 在Swup页面切换时也要重新应用布局模式
-		requestAnimationFrame(function() {
-			const mainGrid = document.getElementById('main-grid');
-			if (mainGrid) {
-				const savedLayout = localStorage.getItem('postListLayout');
-				const currentLayout = savedLayout || defaultPostListLayout;
-				mainGrid.setAttribute('data-layout-mode', currentLayout);
-				
-				if (currentLayout === 'grid') {
-					const rightSidebar = document.querySelector('.right-sidebar-container');
-					if (rightSidebar) {
-						rightSidebar.classList.add('hidden-in-grid-mode');
-					}
-				} else {
-					const rightSidebar = document.querySelector('.right-sidebar-container');
-					if (rightSidebar) {
-						rightSidebar.classList.remove('hidden-in-grid-mode');
-					}
-				}
-			}
-		});
-	});
-	// 在页面完全加载后，再次确认布局模式是否正确
-	if (document.readyState === 'loading') {
-		document.addEventListener('DOMContentLoaded', function() {
-			const mainGrid = document.getElementById('main-grid');
-			if (mainGrid) {
-				const savedLayout = localStorage.getItem('postListLayout');
-				const currentLayout = savedLayout || defaultPostListLayout;
-				mainGrid.setAttribute('data-layout-mode', currentLayout);
-				
-				if (currentLayout === 'grid') {
-					const rightSidebar = document.querySelector('.right-sidebar-container');
-					if (rightSidebar) {
-						rightSidebar.classList.add('hidden-in-grid-mode');
-					}
-				}
-			}
-		});
-	}
+	applyMode();
+	window.addEventListener("wallpaper-mode-change", applyMode);
 </script>
 
 <FullscreenWallpaper config={fullscreenWallpaperConfig} images={fullscreenImages} />
-
-<!-- 全局图标加载器 -->
-<IconifyLoader />
 
 <!-- Navbar -->
 <slot slot="head" name="head"></slot>
@@ -536,8 +230,8 @@ const transparentClass = shouldEnableTransparency
     </div>
     
     <!-- Home page text overlay -->
-    {siteConfig.banner.homeText?.enable && (
-        <div class={`banner-text-overlay absolute inset-0 z-20 flex items-center justify-center ${!showHomeText ? 'hidden' : ''}`}>
+    {showHomeText && (
+        <div class={`banner-text-overlay absolute inset-0 z-20 flex items-center justify-center`}>
             <div class="w-4/5 lg:w-3/4 text-center mb-0">
                 <div class="flex flex-col">
                     {siteConfig.banner.homeText?.title && (
@@ -570,7 +264,7 @@ const transparentClass = shouldEnableTransparency
     
     <!-- Water waves effect -->
     {siteConfig.banner.waves?.enable && (
-        <div class="waves absolute -bottom-[1px] h-[10vh] max-h-[9.375rem] min-h-[3.125rem] w-full md:h-[15vh]" id="header-waves" style="transform: translateZ(0); will-change: fill;">
+        <div class="waves absolute -bottom-[1px] h-[10vh] max-h-[9.375rem] min-h-[3.125rem] w-full md:h-[15vh]" id="header-waves" aria-hidden="true">
             <svg
                 class="waves"
                 xmlns="http://www.w3.org/2000/svg"
@@ -593,28 +287,28 @@ const transparentClass = shouldEnableTransparency
                         x="48"
                         y="0"
                         class="opacity-25 fill-[var(--page-bg)]"
-                        style="animation-delay: -2s; animation-duration: 7s; will-change: transform;"
+                        style="animation-delay: -2s; animation-duration: 7s;"
                     ></use>
                     <use
                         xlink:href="#gentle-wave"
                         x="48"
                         y="3"
                         class="opacity-50 fill-[var(--page-bg)]"
-                        style="animation-delay: -3s; animation-duration: 10s; will-change: transform;"
+                        style="animation-delay: -3s; animation-duration: 10s;"
                     ></use>
                     <use
                         xlink:href="#gentle-wave"
                         x="48"
                         y="5"
                         class="opacity-75 fill-[var(--page-bg)]"
-                        style="animation-delay: -4s; animation-duration: 13s; will-change: transform;"
+                        style="animation-delay: -4s; animation-duration: 13s;"
                     ></use>
                     <use
                         xlink:href="#gentle-wave"
                         x="48"
                         y="7"
                         class="fill-[var(--page-bg)]"
-                        style="animation-delay: -5s; animation-duration: 20s; will-change: transform;"
+                        style="animation-delay: -5s; animation-duration: 20s;"
                     ></use>
                 </g>
             </svg>
@@ -1233,17 +927,6 @@ body.no-banner-mode .absolute.w-full.z-30 {
     }
 }
 
-/* 确保大屏桌面设备Grid模式配置 */
-@media (min-width: 1280px) {
-    #main-grid[data-layout-mode="grid"] {
-        grid-template-columns: 17.5rem 1fr !important;
-    }
-    
-    #main-grid[data-layout-mode="grid"] #swup-container {
-        grid-column: 2 / 3;
-    }
-}
-
 /* 移动端当banner被禁用时的布局样式 */
 @media (max-width: 1279px) {
     .absolute.w-full.z-30.no-banner-layout {
@@ -1349,10 +1032,18 @@ body.no-banner-mode .absolute.w-full.z-30 {
     backface-visibility: hidden;
 }
 
-/* 波浪填充色主题切换优化 */
-.waves use {
-    /* 确保填充色与页面背景同步更新 */
-    will-change: fill;
+/* 仅在可见时播放波浪。手机保留前景层与两层背景。 */
+#banner-wrapper[data-paused] .parallax use {
+    animation-play-state: paused;
+}
+
+@media (max-width: 767px) {
+    .parallax use:first-child { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .parallax use { animation: none !important; }
+    .carousel-item, #banner-wrapper { transition: none !important; }
 }
 
 /* 波浪与背景同步切换优化 - 解决交界线闪烁 */

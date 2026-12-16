@@ -1,0 +1,26 @@
+---
+import MusicPlayer from "../widget/MusicPlayer.svelte";
+---
+<MusicPlayer client:idle />
+
+<style is:global>
+	.is-theme-transitioning:not(.use-view-transition) .music-player,
+	.is-theme-transitioning:not(.use-view-transition) .music-player * {
+		transition: none !important;
+		animation: none !important;
+	}
+	body.wallpaper-transparent .music-player :is(.mini-player, .expanded-player, .playlist-panel) {
+		background-color: var(--card-bg-transparent) !important;
+		backdrop-filter: blur(8px) !important;
+	}
+	.widget-container[data-widget-type="music-player"] {
+		min-height: 100px;
+		max-height: 150px;
+	}
+	@media (max-width: 767px) {
+		.widget-container[data-widget-type="music-player"] {
+			min-height: 80px;
+			max-height: 120px;
+		}
+	}
+</style>

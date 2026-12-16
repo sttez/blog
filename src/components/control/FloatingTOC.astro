@@ -204,7 +204,7 @@ class FloatingTOC {
                     const element = document.getElementById(id);
                     if (element) {
                         const top = element.getBoundingClientRect().top + window.scrollY - 80;
-                        window.scrollTo({ top, behavior: 'smooth' });
+                        window.scrollTo({ top, behavior: 'auto' });
                         this.close();
                     }
                 }
@@ -215,11 +215,6 @@ class FloatingTOC {
             if (e.key === 'Escape' && this.isOpen) this.close();
         });
 
-        if ((window as any).swup) {
-            (window as any).swup.hooks.on('page:view', () => {
-                setTimeout(() => this.reinit(), 200);
-            });
-        }
     }
 
     private toggle() {
@@ -238,12 +233,8 @@ class FloatingTOC {
         this.btn?.classList.remove('active');
     }
 
-    private reinit() {
-        this.close();
-        this.generateTOC();
-    }
 }
 
 document.addEventListener('DOMContentLoaded', () => new FloatingTOC());
-document.addEventListener('swup:page:view', () => new FloatingTOC());
+
 </script>

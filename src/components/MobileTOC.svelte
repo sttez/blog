@@ -1,5 +1,5 @@
 <script lang="ts">
-import Icon from "@iconify/svelte";
+import Icon from "./NavIcon.svelte";
 import { onMount } from "svelte";
 import I18nKey from "../i18n/i18nKey";
 import { i18n } from "../i18n/translation";
@@ -19,13 +19,12 @@ let postItems: Array<{
 	pinned?: boolean;
 }> = [];
 let activeId = "";
-let observer: IntersectionObserver;
 let isHomePage = false;
-let swupReady = false;
 let useJapaneseBadge = false;
 let tocDepth = 3;
 
 const togglePanel = async () => {
+	init();
 	await panelManager.togglePanel("mobile-toc-panel");
 };
 
@@ -110,7 +109,7 @@ const generatePostList = () => {
 
 	postCards.forEach((card) => {
 		// 查找标题链接
-		const titleLink = card.querySelector('a[href*="/posts/"].transition.group');
+		const titleLink = card.matches('a[href*="/posts/"]') ? card : card.querySelector('a[href*="/posts/"].transition.group');
 		// 查找分类链接
 		const categoryLink = card.querySelector('a[href*="/categories/"].link-lg');
 		// 查找置顶图标
@@ -118,7 +117,7 @@ const generatePostList = () => {
 
 		if (titleLink) {
 			const href = titleLink.getAttribute("href");
-			const title = titleLink.textContent?.replace(/\s+/g, " ").trim() || "";
+			const title = (titleLink.querySelector("h3") || titleLink).textContent?.replace(/\s+/g, " ").trim() || "";
 			const category = categoryLink?.textContent?.trim() || "";
 			const pinned = !!pinnedIcon;
 
@@ -147,11 +146,11 @@ const scrollToHeading = (id: string) => {
 
 		// 滚动到目标位置，考虑导航栏高度
 		const offset = 80;
-		const elementPosition = element.offsetTop - offset;
+		const elementPosition = element.getBoundingClientRect().top + window.scrollY - offset;
 
 		window.scrollTo({
 			top: elementPosition,
-			behavior: "smooth",
+			behavior: "auto",
 		});
 	}
 };
@@ -164,153 +163,22 @@ const navigateToPost = (url: string) => {
 	navigateToPage(url);
 };
 
-const updateActiveHeading = () => {
-	const headings = document.querySelectorAll("h1, h2, h3, h4, h5, h6");
-	const scrollTop = window.scrollY;
-	const offset = 100;
-
-	let currentActiveId = "";
-	headings.forEach((heading) => {
-		if (heading.id) {
-			const elementTop = (heading as HTMLElement).offsetTop - offset;
-			if (scrollTop >= elementTop) {
-				currentActiveId = heading.id;
-			}
-		}
-	});
-
-	activeId = currentActiveId;
-};
-
-const setupIntersectionObserver = () => {
-	const headings = document.querySelectorAll("h1, h2, h3, h4, h5, h6");
-
-	if (observer) {
-		observer.disconnect();
-	}
-
-	observer = new IntersectionObserver(
-		(entries) => {
-			entries.forEach((entry) => {
-				if (entry.isIntersecting) {
-					activeId = entry.target.id;
-				}
-			});
-		},
-		{
-			rootMargin: "-80px 0px -80% 0px",
-			threshold: 0,
-		},
-	);
-
-	headings.forEach((heading) => {
-		if (heading.id) {
-			observer.observe(heading);
-		}
-	});
-};
-
-let swupListenersRegistered = false;
-
-const setupSwupListeners = () => {
-	if (
-		typeof window !== "undefined" &&
-		(window as any).swup &&
-		!swupListenersRegistered
-	) {
-		const swup = (window as any).swup;
-
-		// 只监听页面视图事件，避免重复触发
-		swup.hooks.on("page:view", () => {
-			// 延迟执行，确保页面已完全加载
-			setTimeout(() => {
-				init();
-			}, 200);
-		});
-
-		swupListenersRegistered = true;
-		console.log("MobileTOC Swup listener registered");
-	} else if (!swupListenersRegistered) {
-		// 降级处理：监听普通页面切换事件
-		window.addEventListener("popstate", () => {
-			setTimeout(init, 200);
-		});
-		swupListenersRegistered = true;
-		console.log("MobileTOC fallback listener registered");
-	}
-};
-
-const checkSwupAvailability = () => {
-	if (typeof window !== "undefined") {
-		// 检查Swup是否已加载
-		swupReady = !!(window as any).swup;
-
-		// 如果Swup还未加载，监听其加载事件
-		if (!swupReady) {
-			const checkSwup = () => {
-				if ((window as any).swup) {
-					swupReady = true;
-					document.removeEventListener("swup:enable", checkSwup);
-					// Swup加载完成后设置监听器
-					setupSwupListeners();
-				}
-			};
-
-			// 监听Swup启用事件
-			document.addEventListener("swup:enable", checkSwup);
-
-			// 设置超时检查
-			setTimeout(() => {
-				if ((window as any).swup) {
-					swupReady = true;
-					document.removeEventListener("swup:enable", checkSwup);
-					// Swup加载完成后设置监听器
-					setupSwupListeners();
-				}
-			}, 1000);
-		} else {
-			// Swup已经加载，直接设置监听器
-			setupSwupListeners();
-		}
-	}
-};
-
+// 打开目录时才读取标题位置，避免每个滚动事件都遍历整篇文章。
 const init = () => {
 	checkIsHomePage();
-	checkSwupAvailability();
 	if (isHomePage) {
 		generatePostList();
-	} else {
-		generateTOC();
-		setupIntersectionObserver();
-		updateActiveHeading();
+		return;
+	}
+	generateTOC();
+	activeId = "";
+	for (const item of tocItems) {
+		const heading = document.getElementById(item.id);
+		if (heading && heading.getBoundingClientRect().top <= 100) activeId = item.id;
 	}
 };
 
-onMount(() => {
-	// 延迟初始化，确保页面内容已加载
-	setTimeout(init, 100);
-
-	// 监听滚动事件作为备用
-	window.addEventListener("scroll", updateActiveHeading);
-
-	return () => {
-		if (observer) {
-			observer.disconnect();
-		}
-		window.removeEventListener("scroll", updateActiveHeading);
-
-		// 清理Swup事件监听器
-		if (typeof window !== "undefined" && (window as any).swup) {
-			const swup = (window as any).swup;
-			swup.hooks.off("page:view");
-		}
-
-		// 清理popstate事件监听器
-		window.removeEventListener("popstate", init);
-		swupListenersRegistered = false;
-	};
-});
+onMount(checkIsHomePage);
 
 // 导出初始化函数供外部调用
 if (typeof window !== "undefined") {

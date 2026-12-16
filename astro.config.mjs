@@ -14,7 +14,10 @@ import remarkDirective from "remark-directive";
 import remarkGithubAdmonitionsToDirectives from "remark-github-admonitions-to-directives";
 import remarkMath from "remark-math";
 import remarkSectionize from "remark-sectionize";
-import { siteConfig } from "./src/config.ts";
+import { fileURLToPath } from "node:url";
+import { navIcons } from "./scripts/nav-icons.mjs";
+import { commentConfig, musicPlayerConfig, pioConfig, sakuraConfig, siteConfig } from "./src/config.ts";
+import { getTranslation } from "./src/i18n/dictionaries.ts";
 import { pluginCustomCopyButton } from "./src/plugins/expressive-code/custom-copy-button.js";
 import { pluginLanguageBadge } from "./src/plugins/expressive-code/language-badge.ts";
 import { AdmonitionComponent } from "./src/plugins/rehype-component-admonition.mjs";
@@ -24,6 +27,15 @@ import { parseDirectiveNode } from "./src/plugins/remark-directive-rehype.js";
 import { remarkExcerpt } from "./src/plugins/remark-excerpt.js";
 import { remarkMermaid } from "./src/plugins/remark-mermaid.js";
 import { remarkReadingTime } from "./src/plugins/remark-reading-time.mjs";
+
+// 在 Astro 扫描 client:idle 入口前排除关闭的组件，保留源码供重新启用。
+const optionalWidgets = {
+	"optional/Music": musicPlayerConfig.enable,
+	"optional/Pio": pioConfig.enable,
+	"optional/Sakura": sakuraConfig.enable,
+	"comment/Twikoo": commentConfig.enable && !!commentConfig.twikoo,
+};
+const disabledWidget = fileURLToPath(new URL("./src/components/optional/Disabled.astro", import.meta.url));
 
 // https://astro.build/config
 export default defineConfig({
@@ -36,6 +48,7 @@ export default defineConfig({
 	integrations: [
 		tailwind({
 			nesting: true,
+			applyBaseStyles: false, // main.css 已统一引入三层 Tailwind 样式
 		}),
 		icon(),
 		expressiveCode({
@@ -139,6 +152,18 @@ export default defineConfig({
 		],
 	},
 	vite: {
+		define: {
+			__BLOG_MESSAGES__: JSON.stringify(getTranslation(siteConfig.lang)),
+			__NAV_ICONS__: JSON.stringify(navIcons),
+		},
+		resolve: {
+			alias: Object.entries(optionalWidgets)
+				.filter(([, enabled]) => !enabled)
+				.map(([name]) => ({
+					find: `@components/${name}.astro`,
+					replacement: disabledWidget,
+				})),
+		},
 		build: {
 			// 静态资源处理优化，防止小图片转 base64 导致 HTML 体积过大（可选，根据需要调整）
 			assetsInlineLimit: 4096,

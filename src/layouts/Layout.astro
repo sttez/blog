@@ -1,7 +1,8 @@
 ---
 import ConfigCarrier from "@components/ConfigCarrier.astro";
-import MusicPlayer from "@components/widget/MusicPlayer.svelte";
-import Pio from "@components/widget/Pio.svelte"; // 使用 Svelte 版本的 Pio 组件
+import MusicPlayer from "@components/optional/Music.astro";
+import Pio from "@components/optional/Pio.astro";
+import Sakura from "@components/optional/Sakura.astro";
 import {
 	musicPlayerConfig,
 	pioConfig,
@@ -23,9 +24,10 @@ import {
 import { defaultFavicons } from "../constants/icon";
 import type { Favicon } from "../types/config";
 import { pathsEqual, url } from "../utils/url-utils";
+import "../styles/variables.styl";
+import "../styles/main.css";
+import "../styles/widget-responsive.css";
 import "../styles/mobile-navbar.css";
-import "../styles/fancybox-custom.css";
-import "../styles/expressive-code.css";
 
 interface Props {
 	title?: string;
@@ -325,10 +327,11 @@ if (siteConfig.font) {
 		<slot />
 
 		<!-- Music Player - 仅在启用时加载 -->
-		{musicPlayerConfig.enable && <MusicPlayer client:idle />}
+		{musicPlayerConfig.enable && <MusicPlayer />}
 
 		<!-- Pio 看板娘组件 - 仅在启用时加载 -->
-		{pioConfig.enable && <Pio client:idle />}
+		{pioConfig.enable && <Pio />}
+		<Sakura />
 
 		</body>
 </html>
@@ -368,6 +371,17 @@ if (siteConfig.font) {
 			@apply opacity-0 -translate-y-16;
 		}
 
+		@media (prefers-reduced-motion: reduce) {
+			*, *::before, *::after {
+				animation-duration: 0.01ms !important;
+				animation-delay: 0ms !important;
+				animation-iteration-count: 1 !important;
+				transition-duration: 0.01ms !important;
+				transition-delay: 0ms !important;
+				scroll-behavior: auto !important;
+			}
+		}
+
 		/* Water waves animation */
 		.waves > .parallax use {
 			animation: wave 25s cubic-bezier(0.5, 0.5, 0.45, 0.5) infinite;
@@ -384,9 +398,11 @@ if (siteConfig.font) {
 </style>
 
 <script>
+	import "../scripts/right-sidebar-layout.js";
 	import { initWallpaper } from "../scripts/wallpaper";
-	import { widgetConfigs } from "../config";
-	import { initSakura } from "../utils/sakura-manager";
+	import mathCss from "katex/dist/katex.css?url";
+	import lightboxCss from "@fancyapps/ui/dist/fancybox/fancybox.css?url";
+	import lightboxTheme from "../styles/fancybox-custom.css?url";
 
 	const BANNER_HEIGHT = 35;
 	const BANNER_HEIGHT_EXTEND = 30;
@@ -446,27 +462,16 @@ if (siteConfig.font) {
 	initializePanelManager();
 	initWallpaper();
 
-	// Sakura particles (disabled by default in config)
-	function setupSakura() {
-		const sakuraConfig = (widgetConfigs as any)?.sakura;
-		if (!sakuraConfig || !sakuraConfig.enable) return;
-		if ((window as any).sakuraInitialized) return;
-		initSakura(sakuraConfig);
-		(window as any).sakuraInitialized = true;
+	function stylesheet(href: string) {
+		const link = document.createElement("link");
+		link.rel = "stylesheet";
+		link.href = href;
+		document.head.append(link);
 	}
-
-	if (document.readyState === "loading") {
-		document.addEventListener("DOMContentLoaded", setupSakura);
-	} else {
-		setupSakura();
-	}
-
-	let fancyboxSelectors: string[] = [];
-	let Fancybox: any;
 
 	function checkKatex() {
 		if (document.querySelector(".katex")) {
-			import("katex/dist/katex.css");
+			stylesheet(mathCss);
 		}
 	}
 
@@ -483,16 +488,9 @@ if (siteConfig.font) {
 
 		if (!hasImages) return;
 
-		if (!Fancybox) {
-			const mod = await import("@fancyapps/ui");
-			Fancybox = mod.Fancybox;
-			await import("@fancyapps/ui/dist/fancybox/fancybox.css");
-		}
-
-		if (fancyboxSelectors.length > 0) {
-			return;
-		}
-
+		stylesheet(lightboxCss);
+		stylesheet(lightboxTheme);
+		const { Fancybox } = await import("@fancyapps/ui");
 		const commonConfig = {
 			Thumbs: { autoStart: true, showOnStart: "yes" },
 			Toolbar: {
@@ -510,24 +508,8 @@ if (siteConfig.font) {
 					right: ["slideshow", "thumbs", "close"],
 				},
 			},
-			animated: true,
+			animated: !matchMedia("(prefers-reduced-motion: reduce)").matches,
 			dragToClose: true,
-			keyboard: {
-				Escape: "close",
-				Delete: "close",
-				Backspace: "close",
-				PageUp: "next",
-				PageDown: "prev",
-				ArrowUp: "next",
-				ArrowDown: "prev",
-				ArrowRight: "next",
-				ArrowLeft: "prev",
-			},
-			fitToView: true,
-			preload: 3,
-			infinite: true,
-			Panzoom: { maxScale: 3, minScale: 1 },
-			caption: false,
 		};
 
 		Fancybox.bind(albumImagesSelector, {
@@ -535,33 +517,21 @@ if (siteConfig.font) {
 			groupAll: true,
 			Carousel: {
 				transition: "slide",
-				preload: 2,
 			},
 		});
-		fancyboxSelectors.push(albumImagesSelector);
 
-		Fancybox.bind(albumLinksSelector, {
-			...commonConfig,
-			source: (el: any) => {
-				return el.getAttribute("data-src") || el.getAttribute("href");
-			},
-		});
-		fancyboxSelectors.push(albumLinksSelector);
+		Fancybox.bind(albumLinksSelector, commonConfig);
 
 		Fancybox.bind(singleFancyboxSelector, commonConfig);
-		fancyboxSelectors.push(singleFancyboxSelector);
 	}
 
-	// DOMContentLoaded: initialize features
-	if (document.readyState === "loading") {
-		document.addEventListener("DOMContentLoaded", () => {
-			initFancybox();
-			checkKatex();
-		});
-	} else {
-		initFancybox();
+	// 模块在 DOM 解析后运行，只有相关页面需要额外样式和脚本。
+	checkKatex();
+	void initFancybox();
+	document.addEventListener("article-decrypted", () => {
 		checkKatex();
-	}
+		void initFancybox();
+	}, { once: true });
 
 	// Scroll handler: back-to-top button, TOC visibility, navbar hide/show
 	const backToTopBtn = document.getElementById("back-to-top-btn");

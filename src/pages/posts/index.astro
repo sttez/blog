@@ -7,7 +7,7 @@ import MainGridLayout from "../../layouts/MainGridLayout.astro";
 import { getArchivePosts } from "../../utils/content-utils";
 import { getFileDirFromPath, url } from "../../utils/url-utils";
 
-const covers = import.meta.glob<ImageMetadata>("/src/**/*.{png,jpg,jpeg,webp,avif,gif,svg}", {
+const covers = import.meta.glob<ImageMetadata>("/src/{assets,content}/**/*.{png,jpg,jpeg,webp,avif,gif,svg}", {
 	import: "default",
 });
 

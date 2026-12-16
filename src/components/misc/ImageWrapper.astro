@@ -31,7 +31,7 @@ const isPublic = src.startsWith("/");
 // biome-ignore lint/suspicious/noImplicitAnyLet: <check later>
 let img: ImageMetadata | undefined;
 if (isLocal) {
-	const files = import.meta.glob<ImageMetadata>("../../**", {
+	const files = import.meta.glob<ImageMetadata>("../../{assets,content}/**/*.{avif,gif,jpeg,jpg,png,svg,webp,tiff,bmp}", {
 		import: "default",
 	});
 	let normalizedPath = path

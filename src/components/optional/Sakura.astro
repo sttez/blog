@@ -1,0 +1,10 @@
+---
+import { sakuraConfig } from "../../config";
+---
+{sakuraConfig.enable && <script>
+	import { sakuraConfig } from "../../config";
+	import { initSakura } from "../../utils/sakura-manager";
+	if (sakuraConfig.enable && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+		initSakura(sakuraConfig);
+	}
+</script>}

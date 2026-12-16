@@ -1,10 +1,10 @@
 <script lang="ts">
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
-import Icon from "@iconify/svelte";
+import Icon from "./NavIcon.svelte";
 import { navigateToPage } from "@utils/navigation-utils";
 import { url } from "@utils/url-utils.ts";
-import { onMount } from "svelte";
+import { onDestroy } from "svelte";
 import type { SearchResult } from "@/global";
 import { panelManager } from "../utils/panel-manager.js";
 
@@ -12,8 +12,24 @@ let keywordDesktop = "";
 let keywordMobile = "";
 let result: SearchResult[] = [];
 let isSearching = false;
-let pagefindLoaded = false;
-let initialized = false;
+let loading: Promise<Window["pagefind"]> | undefined;
+let sequence = 0;
+let timer: number;
+let failed = false;
+
+function loadPagefind() {
+	if (!loading) {
+		const script = url("/pagefind/pagefind.js");
+		loading = import(/* @vite-ignore */ script).then(async (module) => {
+			await module.options({ excerptLength: 20 });
+			return module;
+		}).catch(error => {
+			loading = undefined;
+			throw error;
+		});
+	}
+	return loading;
+}
 
 const fakeResult: SearchResult[] = [
 	{
@@ -46,6 +62,9 @@ const setPanelVisibility = async (
 };
 
 const closeSearchPanel = async (): Promise<void> => {
+	clearTimeout(timer);
+	sequence++;
+	isSearching = failed = false;
 	await panelManager.closePanel("search-panel");
 	// 清空搜索关键词和结果
 	keywordDesktop = "";
@@ -59,95 +78,40 @@ const handleResultClick = (event: Event, url: string): void => {
 	navigateToPage(url);
 };
 
-const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
-	if (!keyword) {
-		setPanelVisibility(false, isDesktop);
-		result = [];
-		return;
-	}
+function search(value: string, desktop: boolean) {
+	const keyword = value.trim();
+	const id = ++sequence;
+	clearTimeout(timer);
+	result = [];
+	failed = false;
+	isSearching = !!keyword;
+	setPanelVisibility(isSearching, desktop);
+	if (!keyword) return;
 
-	if (!initialized) {
-		return;
-	}
-
-	isSearching = true;
-
-	try {
-		let searchResults: SearchResult[] = [];
-
-		if (import.meta.env.PROD && pagefindLoaded && window.pagefind) {
-			const response = await window.pagefind.search(keyword);
-			searchResults = await Promise.all(
-				response.results.map((item) => item.data()),
-			);
-		} else if (import.meta.env.DEV) {
-			searchResults = fakeResult;
-		} else {
-			searchResults = [];
-			console.error("Pagefind is not available in production environment.");
-		}
-
-		result = searchResults;
-		setPanelVisibility(result.length > 0, isDesktop);
-	} catch (error) {
-		console.error("Search error:", error);
-		result = [];
-		setPanelVisibility(false, isDesktop);
-	} finally {
-		isSearching = false;
-	}
-};
-
-onMount(() => {
-	const initializeSearch = () => {
-		initialized = true;
-		pagefindLoaded =
-			typeof window !== "undefined" &&
-			!!window.pagefind &&
-			typeof window.pagefind.search === "function";
-		console.log("Pagefind status on init:", pagefindLoaded);
-		if (keywordDesktop) search(keywordDesktop, true);
-		if (keywordMobile) search(keywordMobile, false);
-	};
-
-	if (import.meta.env.DEV) {
-		console.log(
-			"Pagefind is not available in development mode. Using mock data.",
-		);
-		initializeSearch();
-	} else {
-		document.addEventListener("pagefindready", () => {
-			console.log("Pagefind ready event received.");
-			initializeSearch();
-		});
-		document.addEventListener("pagefindloaderror", () => {
-			console.warn(
-				"Pagefind load error event received. Search functionality will be limited.",
-			);
-			initializeSearch(); // Initialize with pagefindLoaded as false
-		});
-
-		// Fallback in case events are not caught or pagefind is already loaded by the time this script runs
-		setTimeout(() => {
-			if (!initialized) {
-				console.log("Fallback: Initializing search after timeout.");
-				initializeSearch();
+	timer = window.setTimeout(async () => {
+		try {
+			if (import.meta.env.DEV) {
+				result = fakeResult;
+				return;
 			}
-		}, 2000); // Adjust timeout as needed
-	}
+			const pagefind = await loadPagefind();
+			if (id !== sequence) return;
+			const response = await pagefind.search(keyword);
+			if (id !== sequence) return;
+			const matches = await Promise.all(response.results.map(item => item.data()));
+			if (id === sequence) result = matches;
+		} catch {
+			if (id === sequence) failed = true;
+		} finally {
+			if (id === sequence) isSearching = false;
+		}
+	}, 180);
+}
+
+onDestroy(() => {
+	clearTimeout(timer);
+	sequence++;
 });
-
-$: if (initialized && keywordDesktop) {
-	(async () => {
-		await search(keywordDesktop, true);
-	})();
-}
-
-$: if (initialized && keywordMobile) {
-	(async () => {
-		await search(keywordMobile, false);
-	})();
-}
 </script>
 
 <!-- search bar for desktop view -->
@@ -156,7 +120,7 @@ $: if (initialized && keywordMobile) {
       dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10
 ">
     <Icon icon="material-symbols:search" class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></Icon>
-    <input placeholder="{i18n(I18nKey.search)}" bind:value={keywordDesktop} on:focus={() => search(keywordDesktop, true)}
+    <input placeholder="{i18n(I18nKey.search)}" bind:value={keywordDesktop} on:input={event => search(event.currentTarget.value, true)} on:focus={() => search(keywordDesktop, true)}
            class="transition-all pl-10 text-sm bg-transparent outline-0
          h-full w-40 active:w-60 focus:w-60 text-black/50 dark:text-white/50"
     >
@@ -178,13 +142,18 @@ top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
       dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10
   ">
         <Icon icon="material-symbols:search" class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></Icon>
-        <input placeholder="Search" bind:value={keywordMobile}
+        <input placeholder="Search" bind:value={keywordMobile} on:input={event => search(event.currentTarget.value, false)}
                class="pl-10 absolute inset-0 text-sm bg-transparent outline-0
                focus:w-60 text-black/50 dark:text-white/50"
         >
     </div>
 
-    <!-- search results -->
+    <div role="status" class="text-50 text-sm">
+        {#if isSearching}正在搜索…
+        {:else if failed}搜索加载失败，请重新输入。
+        {:else if (keywordDesktop || keywordMobile) && !result.length}未找到相关文章
+        {/if}
+    </div>
     {#each result as item}
         <a href={item.url}
            on:click={(e) => handleResultClick(e, item.url)}
