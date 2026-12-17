@@ -37,6 +37,8 @@ interface Props {
 	lang?: string;
 	setOGTypeArticle?: boolean;
 	postSlug?: string;
+	canonicalPath?: string;
+	noIndex?: boolean;
 	headings?: MarkdownHeading[];
 }
 
@@ -82,11 +84,6 @@ const mainPanelTop =
 	siteConfig.wallpaperMode.defaultMode === "banner"
 		? `${BANNER_HEIGHT}vh`
 		: "5.5rem";
-// const mobileNonHomeMainTop = !isHomePage ? "5.5rem" : mainPanelTop;
-
-// 当默认模式不是 banner 时，主内容区域应该始终从顶栏下面开始
-const finalMainPanelTop =
-	siteConfig.wallpaperMode.defaultMode === "banner" ? mainPanelTop : "5.5rem";
 
 // 检查侧边栏是否启用，动态调整网格布局
 // 响应式配置：不同设备上的侧边栏显示状态
@@ -107,51 +104,19 @@ const hasRightSidebarComponents =
 const defaultPostListLayout = siteConfig.postListLayout?.defaultMode || "list";
 const initialRightSidebarHidden = defaultPostListLayout === "grid";
 
-// 动态网格布局类名 - 根据侧边栏模式调整列宽
-const gridCols = `
-	${mobileShowSidebar ? "grid-cols-1" : "grid-cols-1"}
-	${tabletShowSidebar ? "grid-cols-1" : "grid-cols-1"}
-	${desktopShowSidebar ? "lg:grid-cols-[17.5rem_1fr]" : "lg:grid-cols-1"}
-	${isBothSidebarMode ? "lg:grid-cols-[17.5rem_1fr_17.5rem]" : ""}
-`
-	.trim()
-	.replace(/\s+/g, " ");
-
-// 侧边栏容器类名 - 始终在左侧
-const sidebarClass = `
-	mb-4 row-start-2 row-end-3 col-span-1 onload-animation
-	${mobileShowSidebar ? "block" : "hidden"}
-	${tabletShowSidebar ? "block row-start-2 row-end-3 col-span-1" : "hidden"}
-	${desktopShowSidebar ? "lg:block lg:row-start-1 lg:row-end-2 lg:max-w-[17.5rem] lg:col-start-1 lg:col-end-2" : "lg:hidden"}
-`
-	.trim()
-	.replace(/\s+/g, " ");
-
-// 右侧边栏容器类名
-// 手机端：显示在左侧栏下方（row-start-3），全宽
-// 桌面端：定位到网格第3列（右侧）
-// 如果默认是 grid 模式，初始就隐藏
-const rightSidebarClass = `
-	mb-4 col-span-1 onload-animation self-start
-	${isBothSidebarMode && mobileShowSidebar ? "block row-start-3 row-end-4" : "hidden"}
-	${isBothSidebarMode ? "lg:block lg:row-start-1 lg:row-end-2 lg:max-w-[17.5rem] lg:col-start-3 lg:col-end-4" : "lg:hidden"}
-	${initialRightSidebarHidden ? "hidden-in-grid-mode" : ""}
-`
-	.trim()
-	.replace(/\s+/g, " ");
-
-// 主内容区域类名 - 根据侧边栏模式调整grid-column
-// 平板设备和手机端：主内容在最上方row-1，侧边栏在下方
-// 桌面端：主内容和侧边栏并排显示
-const mainContentClass = `
-	transition-swup-fade overflow-hidden w-full
-	col-span-1 row-start-1 row-end-2
-	${tabletShowSidebar ? "col-span-1 row-start-1 row-end-2" : "col-span-1"}
-	${desktopShowSidebar ? "lg:col-start-2 lg:col-end-3" : "lg:col-span-1"}
-	${isBothSidebarMode ? "lg:col-start-2 lg:col-end-3" : ""}
-`
-	.trim()
-	.replace(/\s+/g, " ");
+// 各断点只生成一套列宽和显示规则，避免相互覆盖。
+const columns = !desktopShowSidebar ? "lg:grid-cols-1"
+	: hasRightSidebarComponents ? "lg:grid-cols-[17.5rem_1fr_17.5rem]" : "lg:grid-cols-[17.5rem_1fr]";
+const gridCols = `grid-cols-1 ${columns}`;
+const visibility = [
+	mobileShowSidebar ? "block" : "hidden",
+	tabletShowSidebar ? "min-[768px]:block" : "min-[768px]:hidden",
+	desktopShowSidebar ? "lg:block lg:row-start-1 lg:row-end-2 lg:max-w-[17.5rem]" : "lg:hidden",
+	"col-span-1 mb-4 onload-animation",
+].join(" ");
+const sidebarClass = `${visibility} row-start-2 row-end-3 lg:col-start-1 lg:col-end-2`;
+const rightSidebarClass = `${visibility} self-start row-start-3 row-end-4 lg:col-start-3 lg:col-end-4 ${initialRightSidebarHidden ? "hidden-in-grid-mode" : ""}`;
+const mainContentClass = `transition-swup-fade overflow-hidden w-full col-span-1 row-start-1 row-end-2 ${desktopShowSidebar ? "lg:col-start-2 lg:col-end-3" : ""}`;
 
 // 检查是否应该启用半透明效果（当默认模式为 fullscreen 时）
 const shouldEnableTransparency =
@@ -163,7 +128,8 @@ const transparentClass = shouldEnableTransparency
 	: "";
 ---
 
-<Layout title={title} banner={banner} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle} postSlug={postSlug}>
+<Layout title={title} banner={banner} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle} postSlug={postSlug}
+    canonicalPath={Astro.props.canonicalPath} noIndex={Astro.props.noIndex} fallbackImage={bannerImages.desktop[0]}>
 
 <!-- 在首张图片请求前应用已保存的壁纸模式。 -->
 <script is:inline define:vars={{ defaultMode: siteConfig.wallpaperMode.defaultMode }}>
@@ -319,7 +285,7 @@ const transparentClass = shouldEnableTransparency
 </div>
 
 <!-- Main content -->
-<div class={`absolute w-full z-30 pointer-events-none ${mobileNonHomeBannerClass ? 'mobile-main-no-banner' : ''} ${siteConfig.wallpaperMode.defaultMode === 'none' ? 'no-banner-layout' : ''} ${transparentClass}`} style={`top: ${finalMainPanelTop}`}>
+<div class={`absolute w-full z-30 pointer-events-none ${mobileNonHomeBannerClass ? 'mobile-main-no-banner' : ''} ${siteConfig.wallpaperMode.defaultMode === 'none' ? 'no-banner-layout' : ''} ${transparentClass}`} style={`top: ${mainPanelTop}`}>
     <!-- The pointer-events-none here prevent blocking the click event of the TOC -->
     <div class="relative max-w-[var(--page-width)] mx-auto pointer-events-auto">
         <div id="main-grid" class={`transition duration-700 w-full left-0 right-0 grid ${gridCols} grid-rows-[auto_1fr_auto] lg:grid-rows-[auto] mx-auto gap-4 px-2 md:px-4 ${!mobileShowSidebar ? 'mobile-no-sidebar' : ''} ${isBothSidebarMode ? 'mobile-both-sidebar' : ''}`}
@@ -342,7 +308,7 @@ const transparentClass = shouldEnableTransparency
             {(mobileShowSidebar || tabletShowSidebar || desktopShowSidebar) && <SideBar class={`${sidebarClass} ${transparentClass}`} headings={headings} isBothSidebarMode={isBothSidebarMode}></SideBar>}
             
             {/* 右侧边栏 - 在双侧边栏模式下渲染，CSS控制显示隐藏 */}
-            {isBothSidebarMode && hasRightSidebarComponents && <div class={`right-sidebar-container ${rightSidebarClass} ${transparentClass}`}><RightSideBar headings={headings}></RightSideBar></div>}
+            {hasRightSidebarComponents && <div class={`right-sidebar-container ${rightSidebarClass} ${transparentClass}`}><RightSideBar headings={headings}></RightSideBar></div>}
 
             <main id="swup-container" class={`${mainContentClass} transition-main`}>
                 <div id="content-wrapper" class="onload-animation transition-leaving">

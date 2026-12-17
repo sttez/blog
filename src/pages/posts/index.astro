@@ -4,7 +4,7 @@ import type { ImageMetadata } from "astro";
 import { getImage } from "astro:assets";
 import ArchivePanel from "../../components/ArchivePanel.svelte";
 import MainGridLayout from "../../layouts/MainGridLayout.astro";
-import { getArchivePosts } from "../../utils/content-utils";
+import { getArchivePosts, getCategoryList } from "../../utils/content-utils";
 import { getFileDirFromPath, url } from "../../utils/url-utils";
 
 const covers = import.meta.glob<ImageMetadata>("/src/{assets,content}/**/*.{png,jpg,jpeg,webp,avif,gif,svg}", {
@@ -23,6 +23,7 @@ async function coverUrl(image: string, filePath?: string) {
 	return (await getImage({ src: await load(), width: 640 })).src;
 }
 
+const categoryNames = (await getCategoryList()).map(({ name }) => name);
 const entries = await getArchivePosts();
 const posts = await Promise.all(entries.map(async ({ filePath, image, ...post }) => ({
 	...post,
@@ -30,8 +31,8 @@ const posts = await Promise.all(entries.map(async ({ filePath, image, ...post })
 })));
 ---
 
-<MainGridLayout>
-	<ArchivePanel client:only="svelte" {posts} />
+<MainGridLayout title="文章归档" description="按项目、分类、标签或发布时间浏览全部文章。">
+	<ArchivePanel client:only="svelte" {posts} {categoryNames} />
 	<noscript>
 		<ul class="card-base px-8 py-6">
 			{posts.map(post => <li><a href={post.url}>{post.title}</a></li>)}

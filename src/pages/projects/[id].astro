@@ -2,6 +2,7 @@
 import type { GetStaticPaths } from "astro";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { getSortedPosts } from "@utils/content-utils";
+import { getPostUrl } from "../../utils/url-utils";
 import { projectsData } from "../../data/projects";
 
 export const getStaticPaths = (async () => {
@@ -10,14 +11,14 @@ export const getStaticPaths = (async () => {
 	// 统计每篇文章的项目
 	const postsByProject: Record<string, typeof allPosts> = {};
 	for (const post of allPosts) {
-		const proj = (post.data as any).project || "";
+		const proj = post.data.project || "";
 		if (proj) {
 			if (!postsByProject[proj]) postsByProject[proj] = [];
 			postsByProject[proj].push(post);
 		}
 	}
 
-	const paths: any[] = [];
+	const paths: { params: { id: string }; props: { projectTitle: string; posts: typeof allPosts } }[] = [];
 
 	// 为 projectsData 中有文章的项目生成路径
 	for (const project of projectsData) {
@@ -49,7 +50,7 @@ const { projectTitle, posts } = Astro.props;
 const categoryOrder = ["技术", "指南", "踩坑"];
 const grouped: Record<string, typeof posts> = {};
 for (const post of posts) {
-	const cat = (post.data as any).category || "未分类";
+	const cat = post.data.category || "未分类";
 	if (!grouped[cat]) grouped[cat] = [];
 	grouped[cat].push(post);
 }
@@ -106,7 +107,7 @@ function formatDate(date: Date) {
           </h2>
           {grouped[cat].map((post) => (
             <a
-              href={`/posts/${post.id.replace(/\.md$/, '')}/`}
+              href={getPostUrl(post)}
               aria-label={post.data.title}
               class="group btn-plain !block w-full rounded-lg hover:text-[initial]"
             >

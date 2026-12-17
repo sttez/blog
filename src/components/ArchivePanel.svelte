@@ -7,6 +7,7 @@ import { getCategoryUrl, getProjectUrl, getTagUrl, url } from "../utils/url-util
 
 type Post = Omit<Awaited<ReturnType<typeof getArchivePosts>>[number], "filePath">;
 export let posts: Post[];
+export let categoryNames: string[];
 
 const params = new URLSearchParams(window.location.search);
 const tags = params.getAll("tag").filter(Boolean);
@@ -67,7 +68,7 @@ const all = !categories.length && !tags.length && !project && !uncategorized;
 <div class="mb-4 flex flex-wrap justify-between items-center gap-2">
 	<nav aria-label="文章分类" class="flex gap-2 flex-wrap">
 		<a id="btn-all" class={button} aria-current={all ? "page" : undefined} href={url("/posts/")}>全部</a>
-		{#each ["技术", "踩坑", "指南", "AI Agent"] as category}
+		{#each categoryNames as category}
 			<a class={button + " category-btn"} data-category={category}
 				aria-current={categories.includes(category) ? "page" : undefined}
 				href={getCategoryUrl(category)}>{category}</a>

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import sitemap from "@astrojs/sitemap";
 import svelte, { vitePreprocess } from "@astrojs/svelte";
 import tailwind from "@astrojs/tailwind";
@@ -101,7 +102,16 @@ export default defineConfig({
 		svelte({
 			preprocess: vitePreprocess(),
 		}),
-		sitemap(),
+		sitemap({
+			// 直接读取静态页声明，排除 noindex 以及指向另一地址的兼容页面。
+			filter(page) {
+				const path = new URL(page).pathname;
+				const file = new URL(`./dist${path.replace(/\/$/, "")}/index.html`, import.meta.url);
+				const head = readFileSync(file, "utf8").split("</head>", 1)[0];
+				return !head.includes('name="robots" content="noindex')
+					&& head.includes(`rel="canonical" href="${page}"`);
+			},
+		}),
 	],
 	markdown: {
 		remarkPlugins: [

@@ -2,13 +2,9 @@
 import WidgetLayout from "./WidgetLayout.astro";
 import ButtonLink from "../control/ButtonLink.astro";
 
-// 固定分类列表，点击跳转到文章页并自动筛选
-const categories = [
-    { name: "技术", url: "/posts/?category=技术" },
-    { name: "踩坑", url: "/posts/?category=踩坑" },
-    { name: "指南", url: "/posts/?category=指南" },
-    { name: "AI Agent", url: "/posts/?category=AI%20Agent" },
-];
+import { getCategoryList } from "../../utils/content-utils";
+
+const categories = await getCategoryList();
 
 interface Props {
     class?: string;

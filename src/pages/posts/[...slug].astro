@@ -1,7 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import { render } from "astro:content";
-import path from "node:path";
 import Comment from "@components/comment/index.astro";
 import License from "@components/misc/License.astro";
 import Markdown from "@components/misc/Markdown.astro";
@@ -11,14 +10,13 @@ import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { getSortedPosts } from "@utils/content-utils";
 import {
-	// getDir,
 	getFileDirFromPath,
+	getPostUrl,
 	getPostUrlBySlug,
 	removeFileExtension,
 } from "@utils/url-utils";
 import {
 	hasCustomPermalink,
-	initPostIdMap,
 } from "@utils/permalink-utils";
 import { Icon } from "astro-icon/components";
 import CryptoJS from "crypto-js";
@@ -31,8 +29,6 @@ import { formatDateToYYYYMMDD } from "../../utils/date-utils";
 export async function getStaticPaths() {
 	const blogEntries = await getSortedPosts();
 
-	// 初始化文章 ID 映射（用于 %post_id% 占位符）
-	initPostIdMap(blogEntries);
 
 	const paths: {
 		params: { slug: string };
@@ -111,7 +107,10 @@ if (isEncrypted) {
     ).toString();
 }
 
+const canonicalPath = getPostUrl(entry);
 const jsonLd = {
+	url: new URL(canonicalPath, Astro.site).href,
+	dateModified: (entry.data.updated || entry.data.published).toISOString(),
 	"@context": "https://schema.org",
 	"@type": "BlogPosting",
 	headline: entry.data.title,
@@ -126,7 +125,6 @@ const jsonLd = {
 	inLanguage: entry.data.lang
 		? entry.data.lang.replace("_", "-")
 		: siteConfig.lang.replace("_", "-"),
-	// TODO include cover image here
 };
 ---
 
@@ -136,10 +134,12 @@ const jsonLd = {
     description={entry.data.description}
     lang={entry.data.lang}
     setOGTypeArticle={true}
-    postSlug={entry.id}
+    canonicalPath={canonicalPath}
+    noIndex={entry.data.encrypted || entry.data.draft}
+    postSlug={entry.data.encrypted ? undefined : entry.id}
     headings={headings}
 >
-    <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd).replaceAll("<", "\\u003c")} />
     <div
         class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative mb-4"
     >

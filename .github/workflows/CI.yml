@@ -1,4 +1,4 @@
-name: Fuwari-yCENzh CI
+name: zhh-blog CI
 
 on:
   push:
@@ -16,51 +16,19 @@ permissions:
 
 jobs:
   check:
-    name: Astro Check
+    name: Check and build
     runs-on: ubuntu-latest
+    env:
+      ENABLE_CONTENT_SYNC: "false"
+      ASTRO_TELEMETRY_DISABLED: "1"
     steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: lts/*
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          run_install: false
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Run Astro Check
-        run: pnpm astro check
-        env:
-          ENABLE_CONTENT_SYNC: false
-
-  build:
-    name: Astro Build
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
-        with:
-          node-version: lts/*
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          run_install: false
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Run Astro Build
-        run: pnpm astro build
-        env:
-          ENABLE_CONTENT_SYNC: false
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run check
+      - run: pnpm run build
+      - run: pnpm run verify:site

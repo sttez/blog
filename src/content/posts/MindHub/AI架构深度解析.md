@@ -72,7 +72,7 @@ export async function generateCompletion(
 
 ### 1.2 环境配置
 
-```env
+```text
 NEXT_PUBLIC_AI_PROVIDER=deepseek
 NEXT_PUBLIC_AI_API_KEY=sk-xxx
 NEXT_PUBLIC_AI_BASE_URL=https://api.deepseek.com

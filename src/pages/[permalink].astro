@@ -16,8 +16,8 @@ import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { getSortedPosts } from "@utils/content-utils";
-import { getFileDirFromPath, getPostUrlBySlug } from "@utils/url-utils";
-import { initPostIdMap, hasCustomPermalink, generatePermalinkSlug } from "@utils/permalink-utils";
+import { getFileDirFromPath, getPostUrl, getPostUrlBySlug } from "@utils/url-utils";
+import { hasCustomPermalink, generatePermalinkSlug } from "@utils/permalink-utils";
 import { permalinkConfig } from "@/config";
 import { Icon } from "astro-icon/components";
 import CryptoJS from "crypto-js";
@@ -32,8 +32,6 @@ import { formatDateToYYYYMMDD } from "../utils/date-utils";
 export async function getStaticPaths() {
 	const blogEntries = await getSortedPosts();
 
-	// 初始化文章 ID 映射
-	initPostIdMap(blogEntries);
 
 	const paths: {
 		params: { permalink: string };
@@ -88,7 +86,10 @@ const lastModified = dayjs(entry.data.updated || entry.data.published)
 	.utc()
 	.format("YYYY-MM-DDTHH:mm:ss");
 
+const canonicalPath = getPostUrl(entry);
 const jsonLd = {
+	url: new URL(canonicalPath, Astro.site).href,
+	dateModified: (entry.data.updated || entry.data.published).toISOString(),
 	"@context": "https://schema.org",
 	"@type": "BlogPosting",
 	headline: entry.data.title,
@@ -112,10 +113,12 @@ const jsonLd = {
     description={entry.data.description}
     lang={entry.data.lang}
     setOGTypeArticle={true}
-    postSlug={entry.id}
+    canonicalPath={canonicalPath}
+    noIndex={entry.data.encrypted || entry.data.draft}
+    postSlug={entry.data.encrypted ? undefined : entry.id}
     headings={headings}
 >
-    <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd).replaceAll("<", "\\u003c")} />
     <div
         class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative mb-4"
     >

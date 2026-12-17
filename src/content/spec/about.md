@@ -4,7 +4,7 @@
 >
 > 也喜欢用摄影记录旅行和日常。我的照片和视频收在[印记](https://footprintmatrix.xyz/)里。
 >
-> 📧 aoui_zh@163.com &nbsp;|&nbsp; 📱 &nbsp;|&nbsp; GitHub: [sttez](https://github.com/sttez)
+> [aoui_zh@163.com](mailto:aoui_zh@163.com) &nbsp;|&nbsp; GitHub [sttez](https://github.com/sttez)
 
 ---
 

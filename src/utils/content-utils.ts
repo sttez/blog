@@ -1,4 +1,4 @@
-import { type CollectionEntry, getCollection } from "astro:content";
+import { getCollection } from "astro:content";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { getCategoryUrl, getPostUrl, getProjectUrl } from "@utils/url-utils";
@@ -13,15 +13,21 @@ function extractProject(id: string): string {
 	return segments.length > 1 ? segments[0].trim() : "";
 }
 
-// // Retrieve posts and sort them by publication date
-async function getRawSortedPosts() {
+// 生产构建只整理一次。开发环境每次重新读取，确保新增文章能即时显示。
+let cachedPosts: ReturnType<typeof loadPosts> | undefined;
+function getRawSortedPosts() {
+	if (import.meta.env.DEV) return loadPosts();
+	return cachedPosts ??= loadPosts();
+}
+
+async function loadPosts() {
 	const allBlogPosts = await getCollection("posts", ({ data }) => {
 		return import.meta.env.PROD ? data.draft !== true : true;
 	});
 
 	// 动态注入 project 字段
 	for (const post of allBlogPosts) {
-		(post.data as any).project = extractProject(post.id);
+		post.data.project ||= extractProject(post.id);
 	}
 
 	const sorted = allBlogPosts.sort((a, b) => {
@@ -46,11 +52,6 @@ async function getRawSortedPosts() {
 		return b.data.published.getTime() - a.data.published.getTime()
 			|| a.id.localeCompare(b.id);
 	});
-	return sorted;
-}
-
-export async function getSortedPosts() {
-	const sorted = await getRawSortedPosts();
 
 	for (let i = 1; i < sorted.length; i++) {
 		sorted[i].data.nextSlug = sorted[i - 1].id;
@@ -61,18 +62,20 @@ export async function getSortedPosts() {
 		sorted[i].data.prevTitle = sorted[i + 1].data.title;
 	}
 
+	initPostIdMap(sorted);
 	return sorted;
 }
-export type PostForList = {
-	id: string;
-	data: CollectionEntry<"posts">["data"] & { project: string };
-	url?: string; // 预计算的文章 URL
-};
+export const getSortedPosts = getRawSortedPosts;
+
+export async function getFeedPosts() {
+	return (await getSortedPosts())
+		.filter(({ data }) => !data.draft && !data.encrypted)
+		.sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
+}
 
 // 仅公开归档与卡片所用字段。不要将正文、密码和渲染缓存序列化到页面。
 export async function getArchivePosts() {
 	const posts = await getRawSortedPosts();
-	initPostIdMap(posts);
 	return posts.map((post) => {
 		const { title, tags, category, project, published, description, pinned, image, encrypted } = post.data;
 		const meta = post.rendered?.metadata?.frontmatter as
@@ -89,30 +92,14 @@ export async function getArchivePosts() {
 		};
 	});
 }
-export async function getSortedPostsList(): Promise<PostForList[]> {
-	const sortedFullPosts = await getRawSortedPosts();
 
-	// 初始化文章 ID 映射（用于 permalink 功能）
-	initPostIdMap(sortedFullPosts);
-
-	// delete post.body，并预计算 URL
-	const sortedPostsList = sortedFullPosts.map((post) => ({
-		id: post.id,
-		data: post.data,
-		url: getPostUrl(post),
-	}));
-
-	return sortedPostsList;
-}
 export type Tag = {
 	name: string;
 	count: number;
 };
 
 export async function getTagList(): Promise<Tag[]> {
-	const allBlogPosts = await getCollection<"posts">("posts", ({ data }) => {
-		return import.meta.env.PROD ? data.draft !== true : true;
-	});
+	const allBlogPosts = await getRawSortedPosts();
 
 	const countMap: { [key: string]: number } = {};
 	allBlogPosts.forEach((post: { data: { tags: string[] } }) => {
@@ -137,45 +124,15 @@ export type Category = {
 };
 
 export async function getCategoryList(): Promise<Category[]> {
-	const allBlogPosts = await getCollection<"posts">("posts", ({ data }) => {
-		return import.meta.env.PROD ? data.draft !== true : true;
-	});
-	const count: { [key: string]: number } = {};
-	allBlogPosts.forEach((post: { id: string; data: { category: string | null } }) => {
-		if (!post.data.category) {
-			// 从文件路径提取第一级目录作为项目分类
-			const segments = post.id.split("/");
-			if (segments.length > 1) {
-				const projectName = segments[0].trim();
-				count[projectName] = count[projectName] ? count[projectName] + 1 : 1;
-			} else {
-				const ucKey = i18n(I18nKey.uncategorized);
-				count[ucKey] = count[ucKey] ? count[ucKey] + 1 : 1;
-			}
-			return;
-		}
-
-		const categoryName =
-			typeof post.data.category === "string"
-				? post.data.category.trim()
-				: String(post.data.category).trim();
-
-		count[categoryName] = count[categoryName] ? count[categoryName] + 1 : 1;
-	});
-
-	const lst = Object.keys(count).sort((a, b) => {
-		return a.toLowerCase().localeCompare(b.toLowerCase());
-	});
-
-	const ret: Category[] = [];
-	for (const c of lst) {
-		ret.push({
-			name: c,
-			count: count[c],
-			url: getCategoryUrl(c),
-		});
+	const allBlogPosts = await getRawSortedPosts();
+	const counts = new Map<string, number>();
+	for (const { data } of allBlogPosts) {
+		const name = data.category.trim() || i18n(I18nKey.uncategorized);
+		counts.set(name, (counts.get(name) || 0) + 1);
 	}
-	return ret;
+	const preferred = ["技术", "踩坑", "指南", "AI Agent"];
+	const names = [...new Set([...preferred.filter(name => counts.has(name)), ...counts.keys()])];
+	return names.map(name => ({ name, count: counts.get(name)!, url: getCategoryUrl(name) }));
 }
 
 export type Project = {
@@ -185,13 +142,11 @@ export type Project = {
 };
 
 export async function getProjectList(): Promise<Project[]> {
-	const allBlogPosts = await getCollection<"posts">("posts", ({ data }) => {
-		return import.meta.env.PROD ? data.draft !== true : true;
-	});
+	const allBlogPosts = await getRawSortedPosts();
 
 	const count: { [key: string]: number } = {};
 	allBlogPosts.forEach((post) => {
-		const project = extractProject(post.id);
+		const project = post.data.project;
 		if (project) {
 			count[project] = count[project] ? count[project] + 1 : 1;
 		}

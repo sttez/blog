@@ -2,8 +2,8 @@
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { getSortedPosts } from "@utils/content-utils";
 import { getPostUrl } from "@utils/url-utils";
-import { projectsData } from "../data/projects";
-import { Icon } from "astro-icon/components";
+import { siteConfig } from "../config";
+import { getFeaturedProjects } from "../data/projects";
 
 const allPosts = await getSortedPosts();
 const latestPosts = [...allPosts]
@@ -11,16 +11,15 @@ const latestPosts = [...allPosts]
     .slice(0, 3);
 
 // 精选项目
-const featuredIds = ["yinji", "mindhub", "micro-expression-recognizer", "ciyuanju"];
-const featuredProjects = projectsData.filter(p => featuredIds.includes(p.id));
+const featuredProjects = getFeaturedProjects();
 ---
 
-<MainGridLayout>
+<MainGridLayout description="记录 AI Agent、全栈开发和个人项目实践，分享印记影像档案与摄影日常。">
     <!-- 问候语 -->
     <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative mb-6">
         <div class="card-base z-10 px-9 py-10 relative w-full text-center">
             <h1 class="text-4xl md:text-5xl font-bold text-black/90 dark:text-white/90 mb-3 onload-animation">
-                Hi, I'm <span class="text-[var(--primary)]">sttez</span>
+                Hi, I'm <span class="text-[var(--primary)]">{siteConfig.title}</span>
             </h1>
             <p class="text-lg text-black/50 dark:text-white/50 onload-animation">
                 AI 开发工程师 / 全栈开发 / 二次元

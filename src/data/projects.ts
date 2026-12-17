@@ -5,7 +5,7 @@ export interface Project {
 	id: string;
 	title: string;
 	description: string;
-	image: string;
+	image?: string;
 	category: "web" | "mobile" | "desktop" | "other";
 	techStack: string[];
 	status: "completed" | "in-progress" | "planned";
@@ -23,10 +23,10 @@ export const YINJI_URL = "https://footprintmatrix.xyz/";
 export const projectsData: Project[] = [
 	{
 		id: "yinji",
+		featured: true,
 		title: "印记",
 		description:
 			"印记（Yinji）是我的个人影像档案。按城市找足迹，按时间翻合集，按题材看作品。照片和视频可以一起收藏，也可以单独分享一趟旅程。",
-		image: "",
 		category: "web",
 		techStack: [
 			"React 19",
@@ -49,7 +49,6 @@ export const projectsData: Project[] = [
 		title: "Momentify",
 		description:
 			"一款 Flutter 朋友圈美化应用，支持模板拼图、滤镜贴纸、文字编辑与九宫格导出",
-		image: "",
 		category: "mobile",
 		techStack: ["Flutter", "Dart", "Riverpod", "GoRouter", "Hive"],
 		status: "in-progress",
@@ -59,10 +58,10 @@ export const projectsData: Project[] = [
 	},
 	{
 		id: "ciyuanju",
+		featured: true,
 		title: "次元聚",
 		description:
 			"二次元社区微信小程序，支持动态发布、约单交易、实时聊天、教程分享和用户资料管理",
-		image: "",
 		category: "mobile",
 		techStack: [
 			"微信小程序",
@@ -83,7 +82,6 @@ export const projectsData: Project[] = [
 		title: "ARCH ACG",
 		description:
 			"面向 COSER、摄影师、妆娘等 ACG 创作者的综合社区平台，支持约单服务、动态分享与即时通讯。",
-		image: "",
 		category: "web",
 		techStack: [
 			"React 19",
@@ -105,10 +103,10 @@ export const projectsData: Project[] = [
 	},
 	{
 		id: "micro-expression-recognizer",
+		featured: true,
 		title: "微表情识别系统",
 		description:
 			"基于三流CNN+双向LSTM深度学习模型的微表情识别系统，支持图像、视频和实时摄像头预测，五类微表情分类",
-		image: "",
 		category: "desktop",
 		techStack: [
 			"Python",
@@ -128,10 +126,10 @@ export const projectsData: Project[] = [
 	},
 	{
 		id: "mindhub",
+		featured: true,
 		title: "MindHub",
 		description:
 			"AI 驱动的知识工作台 Web 应用，帮助用户管理、分析和关联知识资源。核心功能包括资源管理、任务流编辑、知识图谱可视化和 AI 智能洞察。",
-		image: "",
 		category: "web",
 		techStack: [
 			"Next.js",

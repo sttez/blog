@@ -17,15 +17,21 @@ import type {
 import { LinkPreset } from "./types/config";
 import { YINJI_URL } from "./data/projects";
 
-// 移除i18n导入以避免循环依赖
+const BLOG_NAME = "zhh-blog";
+
+// 保留已确认归属的两个统计账户。
+export const analyticsConfig = {
+	gtm: "GTM-KRX3XGVH",
+	clarity: "tjr3vkhj8i",
+};
 
 // 定义站点语言
 const SITE_LANG = "zh_CN"; // 语言代码，例如：'en', 'zh_CN', 'ja' 等。
 const SITE_TIMEZONE = 8; //设置你的网站时区 from -12 to 12 default in UTC+8
 export const siteConfig: SiteConfig = {
-	title: "zhang-h-h",
+	title: BLOG_NAME,
 	subtitle: "个人站",
-	siteURL: "https://sttez-blog.vercel.app//", // 请替换为你的站点URL，以斜杠结尾
+	siteURL: "https://sttez-blog.vercel.app/",
 	siteStartDate: "2024-01-05", // 站点开始运行日期，用于站点统计组件计算运行天数
 
 	timeZone: SITE_TIMEZONE,
@@ -52,7 +58,7 @@ export const siteConfig: SiteConfig = {
 	// 顶栏标题配置
 	navbarTitle: {
 		// 顶栏标题文本
-		text: "zhh-blog",
+		text: BLOG_NAME,
 		// assets/ 相对 src，构建时生成带版本标识的 WebP。/ 开头仍读取 public。
 		icon: "assets/home/home.png",
 	},
@@ -117,7 +123,7 @@ export const siteConfig: SiteConfig = {
 		// PicFlow API支持(智能图片API)
 		imageApi: {
 			enable: false, // 启用图片API
-			url: "http://domain.com/api_v2.php?format=text&count=4", // API地址，返回每行一个图片链接的文本
+			url: "", // API地址，返回每行一个图片链接的文本
 		},
 		// 这里需要使用PicFlow API的Text返回类型,所以我们需要format=text参数
 		// 项目地址:https://github.com/matsuzaka-yuki/PicFlow-API
@@ -125,7 +131,7 @@ export const siteConfig: SiteConfig = {
 
 		homeText: {
 			enable: true, // 在主页显示自定义文本
-			title: "Blog记录", // 主页横幅主标题
+			title: BLOG_NAME, // 主页横幅主标题
 
 			subtitle: [
 				"心有山海，静而不争",
@@ -232,18 +238,13 @@ export const navBarConfig: NavBarConfig = {
 
 export const profileConfig: ProfileConfig = {
 	avatar: "assets/images/avatar.webp", // 相对于 /src 目录。如果以 '/' 开头，则相对于 /public 目录
-	name: "zhang-h-h",
+	name: BLOG_NAME,
 	bio: "十年饮冰，难凉热血",
 	typewriter: {
 		enable: true, // 启用个人简介打字机效果
 		speed: 80, // 打字速度（毫秒）
 	},
 	links: [
-		{
-			name: "Bilibili",
-			icon: "fa6-brands:bilibili",
-			url: "https://bilibili.com",
-		},
 		{
 			name: "GitHub",
 			icon: "fa6-brands:github",
@@ -260,7 +261,7 @@ export const profileConfig: ProfileConfig = {
 			url: "aoui_zh@163.com",
 		},
 	],
-	donationImages: ["/images/donate1.webp", "/images/donate2.webp"], // 赞赏码图片数组，放到 public/images/ 下后取消注释
+	donationImages: [], // 配置有效的赞赏码路径后才显示入口
 	donationTitle: "赏个鸡腿",
 };
 
@@ -318,7 +319,7 @@ export const shareConfig: ShareConfig = {
 
 export const announcementConfig: AnnouncementConfig = {
 	title: "@公告", // 公告标题
-	content: "这是一个公告面板！", // 公告内容
+	content: "", // 公告内容
 	closable: false, // 允许用户关闭公告
 	link: {
 		enable: true, // 启用链接
@@ -339,8 +340,8 @@ export const musicPlayerConfig: MusicPlayerConfig = {
 };
 
 export const footerConfig: FooterConfig = {
-	enable: true, // 是否启用Footer HTML注入功能
-	customHtml: "你好，欢迎阅读！", // HTML格式的自定义页脚信息，例如备案号等，默认留空
+	enable: false, // 是否启用Footer HTML注入功能
+	customHtml: "", // HTML格式的自定义页脚信息，例如备案号等，默认留空
 	// 也可以直接编辑 FooterConfig.html 文件来添加备案号等自定义内容
 	// 注意：若 customHtml 不为空，则使用 customHtml 中的内容；若 customHtml 留空，则使用 FooterConfig.html 文件中的内容
 	// FooterConfig.html 可能会在未来的某个版本弃用
@@ -366,7 +367,7 @@ export const sidebarLayoutConfig: SidebarLayoutConfig = {
 		},
 		{
 			type: "announcement",
-			enable: true,
+			enable: false,
 			order: 2,
 			position: "top",
 			sidebar: "left",
@@ -474,7 +475,7 @@ export const pioConfig: import("./types/config").PioConfig = {
 	mode: "draggable", // 默认为可拖拽模式
 	hiddenOnMobile: true, // 默认在移动设备上隐藏
 	dialog: {
-		welcome: "欢迎来到 Mizuki 博客！", // 欢迎词
+		welcome: `欢迎来到 ${BLOG_NAME}！`, // 欢迎词
 		touch: ["你在干嘛呀？", "别摸了别摸了！", "变态！", "不要欺负我啦！"], // 触摸提示
 		home: "点击这里回到首页！", // 首页提示
 		skin: ["想看看我的新衣服吗？", "新衣服真好看~"], // 换装提示

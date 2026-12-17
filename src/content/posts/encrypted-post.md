@@ -2,6 +2,7 @@
 title: 加密文章示例
 published: 2024-01-15
 description: 这是一篇用于测试页面加密功能的文章
+draft: true
 encrypted: true
 pinned: true
 password: "123456"

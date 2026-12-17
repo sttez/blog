@@ -13,7 +13,7 @@ const postsCollection = defineCollection({
 		image: z.string().optional().default(""),
 		tags: z.array(z.string()).min(1, "至少需要一个标签"),
 		category: z.string().min(1, "分类不能为空"),
-			project: z.string().optional().default(""),
+		project: z.string().optional().default(""),
 		lang: z.string().optional().default(""),
 		pinned: z.boolean().optional().default(false),
 		priority: z.number().optional(),
