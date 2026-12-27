@@ -2,8 +2,8 @@
 title: "把收藏连起来之后，我还想知道先用哪个"
 published: 2026-12-27
 description: "拿「先画流程图，再托管代码」做一次实验，看看知识图谱、AI 规划和可编辑任务流各自解决什么问题。"
-tags: [MindHub, 知识图谱, 任务流, React Flow, AI]
-category: 技术
+tags: [MindHub, AI Agent, 任务规划, 知识图谱, React Flow]
+category: AI Agent
 project: MindHub
 draft: false
 author: sttez
@@ -70,7 +70,7 @@ author: sttez
 
 ---
 
-**[MindHub 开发手记](/projects/mindhub/) · 收官篇 3/4**
+[MindHub 系列目录](/projects/mindhub/)
 
 上一篇　[打开十次，为什么要总结十次？](/posts/mindhub/one-summary/)
 

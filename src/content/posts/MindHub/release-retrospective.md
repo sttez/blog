@@ -2,7 +2,7 @@
 title: "MindHub 做完了，我把收藏夹清空了"
 published: 2026-12-27
 description: "从一次上线验收和一次主动清空，复盘这个个人项目怎样保护旧数据，以及我准备怎样重新开始收藏。"
-tags: [MindHub, 项目复盘, Supabase, Vercel, Git]
+tags: [MindHub, 发布流程, 数据迁移, Supabase, 项目复盘]
 category: 指南
 project: MindHub
 draft: false
@@ -83,6 +83,6 @@ from public.resources r;
 
 ---
 
-**[MindHub 开发手记](/projects/mindhub/) · 收官篇 4/4**
+[MindHub 系列目录](/projects/mindhub/)
 
 上一篇　[把收藏连起来之后，我还想知道先用哪个](/posts/mindhub/from-graph-to-workflow/)

@@ -2,8 +2,8 @@
 title: "打开十次，为什么要总结十次？"
 published: 2026-12-27
 description: "从收藏时写下的一句备注，到刷新页面时的零次模型调用，记录 MindHub 如何保存和复用 AI 洞察。"
-tags: [MindHub, AI, 缓存, Next.js, Supabase]
-category: 技术
+tags: [MindHub, AI 摘要, 缓存, 并发控制, Supabase]
+category: 踩坑
 project: MindHub
 draft: false
 author: sttez
@@ -64,7 +64,7 @@ MindHub 沿用了已有的 `ai_summary` 字段。老记录里可能只有一段�
 
 ---
 
-**[MindHub 开发手记](/projects/mindhub/) · 收官篇 2/4**
+[MindHub 系列目录](/projects/mindhub/)
 
 上一篇　[只记得「能把照片变小」，我该怎么找回收藏？](/posts/mindhub/finding-bookmarks/)
 

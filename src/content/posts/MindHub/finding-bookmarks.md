@@ -2,7 +2,7 @@
 title: "只记得「能把照片变小」，我该怎么找回收藏？"
 published: 2026-12-27
 description: "从 TinyPMG 这个错字说起，拆开 MindHub 的本地搜索、筛选纠错与两种 AI 搜索模式。"
-tags: [MindHub, 搜索, 知识管理, TypeScript, AI]
+tags: [MindHub, 本地搜索, 拼写纠错, TypeScript, AI 搜索]
 category: 技术
 project: MindHub
 draft: false
@@ -71,6 +71,6 @@ author: sttez
 
 ---
 
-**[MindHub 开发手记](/projects/mindhub/) · 收官篇 1/4**
+[MindHub 系列目录](/projects/mindhub/)
 
 下一篇　[打开十次，为什么要总结十次？](/posts/mindhub/one-summary/)
