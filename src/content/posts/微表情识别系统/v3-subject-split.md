@@ -68,7 +68,3 @@ V3 的汇总表采用后一种思路。先把每折留出事件的预测放回�
 等正式实验结束，我会先打开 `subjects.json` 和 `predictions.csv`。前者告诉我模型看过谁，后者告诉我每道题到底算了几次。两张表能对上，才轮到讨论分数。
 
 [受试者划分与评价](https://github.com/sttez/Micro-expressionsRrecognition/blob/073b298/training/event_evaluation.py) · [镜像变换](https://github.com/sttez/Micro-expressionsRrecognition/blob/073b298/preprocessing/features.py) · [训练回归测试](https://github.com/sttez/Micro-expressionsRrecognition/blob/073b298/tests/test_training_v3.py)
-
----
-
-[微表情识别系统系列目录](/projects/micro-expression-recognizer/)

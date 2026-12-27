@@ -3,6 +3,7 @@ import type { CollectionEntry } from "astro:content";
 import { render } from "astro:content";
 import Comment from "@components/comment/index.astro";
 import License from "@components/misc/License.astro";
+import ProjectFooter from "@components/misc/ProjectFooter.astro";
 import Markdown from "@components/misc/Markdown.astro";
 import PasswordProtection from "@components/PasswordProtection.astro";
 import I18nKey from "@i18n/i18nKey";
@@ -245,6 +246,7 @@ const jsonLd = {
                     <>
                         <Markdown class="markdown-content onload-animation">
                             <Content />
+                            <ProjectFooter name={entry.data.project} />
                         </Markdown>
                     </>
                 )

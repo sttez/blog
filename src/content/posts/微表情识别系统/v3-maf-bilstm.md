@@ -77,7 +77,3 @@ x = torch.cat((x.new_zeros((x.size(0), 1, x.size(2))), x), dim=1)
 我准备在同一份事件清单上比较 `plain`、`only-temporal`、`only-gate`、`only-spatial` 和完整的 `v3`。尤其想看看，权重图很明显的地方，关掉对应模块后，留出受试者的分数到底会不会变。
 
 [模型源码](https://github.com/sttez/Micro-expressionsRrecognition/blob/073b298/models/maf_bilstm.py) · [前向、梯度与滑窗一致性测试](https://github.com/sttez/Micro-expressionsRrecognition/blob/073b298/tests/test_model_v3.py)
-
----
-
-[微表情识别系统系列目录](/projects/micro-expression-recognizer/)

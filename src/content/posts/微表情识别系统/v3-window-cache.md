@@ -76,7 +76,3 @@ python -m training.benchmark --device cuda --steps 50
 下一次我打算把计时起点放在读到摄像头画面的那一刻，终点放在界面画完结果之后。等有了那组数字，再决定笔记本上到底该默认走哪条路径。
 
 [基准脚本](https://github.com/sttez/Micro-expressionsRrecognition/blob/073b298/training/benchmark.py) · [实时推理实现](https://github.com/sttez/Micro-expressionsRrecognition/blob/073b298/core/inference.py)
-
----
-
-[微表情识别系统系列目录](/projects/micro-expression-recognizer/)

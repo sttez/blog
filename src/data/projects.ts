@@ -11,6 +11,7 @@ export interface Project {
 	status: "completed" | "in-progress" | "planned";
 	liveDemo?: string;
 	sourceCode?: string;
+	publicSource?: boolean; // 仅确认访客可访问时才在文末引用仓库
 	startDate: string;
 	endDate?: string;
 	featured?: boolean;
@@ -103,6 +104,7 @@ export const projectsData: Project[] = [
 	},
 	{
 		id: "micro-expression-recognizer",
+		publicSource: true,
 		featured: true,
 		title: "微表情识别系统",
 		description:

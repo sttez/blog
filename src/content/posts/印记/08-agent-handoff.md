@@ -71,9 +71,3 @@ git log -2 --oneline
 3. 得到什么结果后，才需要改代码？
 
 如果这三问都能答出来，即使新会话不知道上一轮讨论了多久，也能接手。
-
----
-
-继续读 [怎样判断 Agent 真的修好了问题？](/posts/印记/09-agent-tests/)
-
-[印记系列目录](/projects/yinji/) · [打开印记](https://footprintmatrix.xyz/)

@@ -221,6 +221,18 @@ draft: false
 
 ### 写作规范与示例
 
+#### 文末导航与交接规范
+
+项目文章在 Frontmatter 填写 `project`，与 `src/data/projects.ts` 的 `title` 完全一致。正文写到最后一段即可。普通路由和永久链接都由 `src/components/misc/ProjectFooter.astro` 自动生成一行导航。独立文章的 `project` 留空，不添加无关链接。
+
+> 显示示例　[印记系列目录](/projects/yinji/) · [打开印记](https://footprintmatrix.xyz/)
+
+- 第一项固定为「项目名系列目录」，指向 `/projects/项目ID/`。
+- 第二项优先使用 `visitUrl` 或 `liveDemo`，显示「打开项目名」。没有站点时，仅在匿名访问确认仓库公开后设置 `publicSource: true`，由「查看源码」指向 `sourceCode`。其余项目使用「项目介绍」跳到 `/projects/#项目ID`。新项目应先登记项目卡片。
+- 不在 Markdown 末尾手写分隔线、系列目录、项目入口、开发记录编号、进度或「继续读」「回到第一篇」「上一篇」「下一篇」等引导。上下篇由主题处理。正文中与内容有关的引用和源码链接可以保留。
+- 交接时检查项目名称和链接，更新地址只改项目配置。发布前运行 `pnpm run build` 和 `pnpm run verify:site`，检查文章末尾仅一行项目导航，两个链接指向不同的正确页面，主题的文章切换仍可用。
+
+
 **分类必须是以下三个之一：** `技术`、`指南`、`踩坑`
 
 - **技术** — 技术原理、源码分析、架构设计

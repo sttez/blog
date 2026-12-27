@@ -1,0 +1,25 @@
+---
+import { projectsData } from "../../data/projects";
+import { url } from "@utils/url-utils";
+
+interface Props {
+    name?: string;
+}
+
+const name = Astro.props.name?.trim();
+const project = projectsData.find(item => item.title === name);
+const site = project?.visitUrl || project?.liveDemo;
+const source = project?.publicSource && project.sourceCode;
+const target = site || source || (project && url(`/projects/#${project.id}`));
+const label = site ? `打开${name}` : source ? "查看源码" : "项目介绍";
+---
+
+{name && (
+    <footer data-project-footer data-pagefind-ignore>
+        <hr />
+        <p>
+            <a href={url(`/projects/${project?.id || encodeURIComponent(name)}/`)}>{name}系列目录</a>
+            {target && <> · <a href={target}>{label}</a></>}
+        </p>
+    </footer>
+)}

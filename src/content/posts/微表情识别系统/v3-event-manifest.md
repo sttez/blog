@@ -74,7 +74,3 @@ data/cache_v3/
 还有个尾巴没解决。换过数据源后，旧清单依然可能有效。现在我会先核对日志里的路径。下一步我想把采样方式、事件数和来源摘要直接显示在按钮下面，让人点之前就知道这次要训练什么。
 
 [预处理代码](https://github.com/sttez/Micro-expressionsRrecognition/blob/073b298/preprocessing/prepare.py) · [启动器如何选择清单](https://github.com/sttez/Micro-expressionsRrecognition/blob/073b298/main.py)
-
----
-
-[微表情识别系统系列目录](/projects/micro-expression-recognizer/)

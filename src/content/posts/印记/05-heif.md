@@ -54,9 +54,3 @@ java -jar yinji.jar --check-heic grid.heic orientation.heif
 ```
 
 把文件名换成手头的样片即可。检查会读回预览和缩略图，核对实际尺寸。普通、分块、旋转和 PQ 四份色卡都跑通过了。不过，尺寸正确的照片仍可能过亮、过暗，甚至上下颠倒。手机实拍的肤色、夜景和增益图表现，还得拿原片和预览放在一起看。
-
----
-
-继续读 [上传断了，哪些文件该重试？](/posts/印记/06-uploads/)
-
-[印记系列目录](/projects/yinji/) · [打开印记](https://footprintmatrix.xyz/)

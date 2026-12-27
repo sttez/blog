@@ -49,6 +49,7 @@ description: ''
 image: ''
 tags: []
 category: ''
+project: '' # 填项目全名即可自动生成文末链接，独立文章留空
 draft: false 
 lang: ''
 ---
