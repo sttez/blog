@@ -42,7 +42,7 @@
 
 ### 印记 · Yinji　|　个人影像档案　[查看项目 →](/projects/#yinji)
 
-`2026.11 - 至今`　　技术栈：`React` `TypeScript` `ECharts` `Spring Boot` `MyBatis-Plus` `MySQL` `FFmpeg`
+`2026.11 - 至今`
 
 - 按拍摄日期和地点组织影像合集，用地图、时间长廊和作品墙展示照片与视频
 - 处理 HEIC 分块拼接、方向校正和 HDR 转 SDR 预览，支持单独重试处理失败的文件
@@ -50,7 +50,7 @@
 
 ### MindHub　|　个人资源检索与 AI 工作台　[查看项目 →](/projects/#mindhub)
 
-`2024.01 - 至今`　　技术栈：`Next.js` `TypeScript` `Supabase` `DeepSeek API` `Cytoscape.js`
+`2024.01 - 至今`
 
 - 将收藏原因、使用场景和别名纳入本地搜索，展示命中片段，搜不到结果时提供拼写建议
 - 先筛选最多 60 条候选资源，再由模型按用途推荐并说明理由，AI 服务不可用时仍可本地检索
@@ -58,7 +58,7 @@
 
 ### 微表情识别系统　|　MAF-BiLSTM V3　[查看项目 →](/projects/#micro-expression-recognizer)
 
-`2025.05 - 2026.05`　`2026.12（V3 优化）`　　技术栈：`Python` `PyTorch` `OpenCV` `dlib` `PyQt5`
+`2025.05 - 2026.05`　`2026.12（V3 优化）`
 
 - 融合灰度人脸、68 点关键点运动和光流特征，通过逐帧门控与双向 LSTM 建模表情变化
 - 实现 CASME II 按受试者留一交叉验证流程，保留 V2 模型用于同一评估流程下的对照
@@ -66,21 +66,21 @@
 
 ### 海边知识库　|　技术笔记与在线写作　[访问知识库 →](https://sttez.github.io/knowledge.html#/)
 
-`2026.12（优化）`　　技术栈：`JavaScript` `Python` `Markdown` `GitHub Actions` `GitHub Pages`
+`2026.12（优化）`
 
 - 从 Markdown 自动生成分类、标签、全文检索和知识图谱索引，按需加载正文、搜索与图谱数据
 - 实现分栏预览、本地草稿恢复和配图粘贴，将文章与引用图片一次提交，由 GitHub Actions 校验并发布
 
 ### 个人技术博客　|　Mizuki 二次开发　[访问博客 →](/)
 
-`2026.01 - 至今`　　技术栈：`Astro` `Svelte` `TypeScript` `Tailwind CSS` `Pagefind` `Vercel`
+`2026.01 - 至今`
 
 - 为项目开发手记生成系列目录，串联项目详情与技术文章，支持站内全文检索
 - 按设备尺寸加载 WebP 横幅，精简组件、移除旧页面别名，优化期间本地构建产物从 42.01 MB 减至 20.76 MB
 
 ### ARCH ACG　|　ACG 创作者社区平台　[查看项目 →](/projects/#arch-acg)
 
-`2025.12 - 至今`　　技术栈：`React 19` `TypeScript` `Vite` `Tailwind CSS` `Zustand` `Spring Boot 3.2` `MySQL` `Redis` `WebSocket` `Docker`
+`2025.12 - 至今`
 
 - 面向 COSER、摄影师、妆娘等 ACG 创作者的综合社区平台，支持约单服务、动态分享与即时通讯
 - 负责前端架构搭建，实现响应式布局与核心组件封装
@@ -89,7 +89,7 @@
 
 ### 次元聚　|　二次元社区微信小程序　[查看项目 →](/projects/#ciyuanju)
 
-`2026.04`　　技术栈：`微信小程序` `Node.js` `Express` `MySQL` `Socket.IO`
+`2026.04`
 
 - 二次元社区小程序，支持动态发布、约单交易、实时聊天、教程分享
 - 独立完成小程序前端与 Node.js 后端的全栈开发
@@ -97,7 +97,7 @@
 
 ### Momentify　|　朋友圈美化工具　[查看项目 →](/projects/#momentify)
 
-`2026.05 - 至今`　　技术栈：`Flutter` `Dart` `Riverpod` `GoRouter` `Hive`
+`2026.05 - 至今`
 
 - Flutter 朋友圈美化应用，支持模板拼图、滤镜贴纸、文字编辑与九宫格导出
 - 基于 CustomPainter 实现自定义画布与模板拼图功能
