@@ -22,7 +22,7 @@
 
 ### 吉林艾优数字科技有限公司　|　用户行为分析与智能决策系统
 
-`2024.08 - 2024.09`
+`2025.03 - 2025.06`
 
 - 参与企业用户行为分析平台开发，基于 PySpark + Spark MLlib 对海量业务数据进行清洗、统计分析与特征建模
 - 实现用户行为识别、活跃度分析及个性化推荐功能
@@ -30,11 +30,11 @@
 
 ### 新疆文晟公司　|　AI 开发工程师
 
-`2026.03 - 2026.04`
+`2026.03 - 2026.06`
 
-- 基于 Ollama + DeepSeek + AnythingLLM 搭建企业内部离线 AI 知识库，参与本地大模型部署、语义检索与 RAG 问答流程实现
+- 用 Ollama、DeepSeek 和 AnythingLLM 搭建企业离线知识库，参与模型部署、语义检索与 RAG 问答开发
 - 基于 Spring Boot 3 + Vue 3 开发企业 OA 管理系统，参与用户权限、审批流程、公告管理等模块开发
-- 使用 MyBatis-Plus、Redis 实现业务功能与数据优化，熟练使用 Cursor、Claude Code、DeepSeek 等 AI 工具辅助开发
+- 使用 MyBatis-Plus 和 Redis 优化数据访问，用 Cursor、Claude Code 和 DeepSeek 辅助开发与调试
 
 ---
 
@@ -44,27 +44,39 @@
 
 `2026.11 - 至今`　　技术栈：`React` `TypeScript` `ECharts` `Spring Boot` `MyBatis-Plus` `MySQL` `FFmpeg`
 
-- 以一次拍摄为单位管理照片、动图和视频，提供足迹地图、时间长廊和作品墙三种浏览方式
-- 实现 HEIC 分块拼接、照片方向校正和 HDR 转 SDR 预览，支持按合集设置公开、私密或密码分享
-- 用隔离数据验证查询优化，记录与编程 Agent 协作时的任务拆解、测试和交接过程。[阅读开发手记 →](/projects/yinji/)
+- 按拍摄日期和地点组织影像合集，用地图、时间长廊和作品墙展示照片与视频
+- 处理 HEIC 分块拼接、方向校正和 HDR 转 SDR 预览，支持单独重试处理失败的文件
+- 实现公开、私密和密码分享三种访问方式，修改密码或撤销分享后使已有授权失效。[阅读开发手记 →](/projects/yinji/)
 
-### MindHub　|　AI 知识工作台　[查看项目 →](/projects/#mindhub)
+### MindHub　|　个人资源检索与 AI 工作台　[查看项目 →](/projects/#mindhub)
 
-`2024.01 - 至今`　　技术栈：`Next.js` `TypeScript` `Tailwind CSS` `React Flow` `Cytoscape.js` `Supabase` `DeepSeek API`
+`2024.01 - 至今`　　技术栈：`Next.js` `TypeScript` `Supabase` `DeepSeek API` `Cytoscape.js`
 
-- AI 驱动的知识管理 Web 应用，核心功能包括资源管理、任务流编辑、知识图谱可视化和 AI 智能洞察
-- 使用 Next.js App Router 静态导出方案，实现纯前端部署
-- 接入 Supabase 后端服务，完成从 Mock 数据到真实数据的迁移
-- 集成 DeepSeek API 实现 AI 智能分析，Cytoscape.js 实现知识图谱可视化
+- 将收藏原因、使用场景和别名纳入本地搜索，展示命中片段，搜不到结果时提供拼写建议
+- 先筛选最多 60 条候选资源，再由模型按用途推荐并说明理由，AI 服务不可用时仍可本地检索
+- 通过 Supabase Auth 限制个人资源访问，在服务端调用 AI 接口，保存并复用已生成的摘要
 
-### 微表情识别系统　|　深度学习毕业设计　[查看项目 →](/projects/#micro-expression-recognizer)
+### 微表情识别系统　|　MAF-BiLSTM V3　[查看项目 →](/projects/#micro-expression-recognizer)
 
-`2025.05 - 2026.05`　　技术栈：`Python` `PyTorch` `OpenCV` `dlib` `PyQt5` `Gradio`
+`2025.05 - 2026.05`　`2026.12（V3 优化）`　　技术栈：`Python` `PyTorch` `OpenCV` `dlib` `PyQt5`
 
-- 基于三流 CNN + 双向 LSTM 的微表情识别系统，支持图像、视频和实时摄像头预测
-- 设计三流 CNN 网络架构，结合光流与外观特征进行多模态融合
-- 使用双向 LSTM 捕捉时序动态特征，基于 CASME2 数据集训练评估
-- 开发 PyQt5 桌面应用与 Gradio Web 演示界面
+- 融合灰度人脸、68 点关键点运动和光流特征，通过逐帧门控与双向 LSTM 建模表情变化
+- 实现 CASME II 按受试者留一交叉验证流程，保留 V2 模型用于同一评估流程下的对照
+- 缓存重叠帧特征，32 帧滑窗在双线程 CPU 上的模型平均推理耗时从 31.57 ms 降至 7.46 ms
+
+### 海边知识库　|　技术笔记与在线写作　[访问知识库 →](https://sttez.github.io/knowledge.html#/)
+
+`2026.12（优化）`　　技术栈：`JavaScript` `Python` `Markdown` `GitHub Actions` `GitHub Pages`
+
+- 从 Markdown 自动生成分类、标签、全文检索和知识图谱索引，按需加载正文、搜索与图谱数据
+- 实现分栏预览、本地草稿恢复和配图粘贴，将文章与引用图片一次提交，由 GitHub Actions 校验并发布
+
+### 个人技术博客　|　Mizuki 二次开发　[访问博客 →](/)
+
+`2026.01 - 至今`　　技术栈：`Astro` `Svelte` `TypeScript` `Tailwind CSS` `Pagefind` `Vercel`
+
+- 为项目开发手记生成系列目录，串联项目详情与技术文章，支持站内全文检索
+- 按设备尺寸加载 WebP 横幅，精简组件、移除旧页面别名，优化期间本地构建产物从 42.01 MB 减至 20.76 MB
 
 ### ARCH ACG　|　ACG 创作者社区平台　[查看项目 →](/projects/#arch-acg)
 
