@@ -79,6 +79,4 @@ python -m training.benchmark --device cuda --steps 50
 
 ---
 
-[微表情识别系统系列目录](/projects/micro-expression-recognizer/) · MAF-BiLSTM 开发记录 4/4
-
-上一篇　[32 帧人脸，31 份光流，第一帧该和谁配对？](/posts/微表情识别系统/v3-maf-bilstm/)
+[微表情识别系统系列目录](/projects/micro-expression-recognizer/)

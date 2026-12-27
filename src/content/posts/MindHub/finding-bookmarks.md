@@ -72,5 +72,3 @@ author: sttez
 ---
 
 [MindHub 系列目录](/projects/mindhub/)
-
-下一篇　[打开十次，为什么要总结十次？](/posts/mindhub/one-summary/)

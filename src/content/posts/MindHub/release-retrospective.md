@@ -84,5 +84,3 @@ from public.resources r;
 ---
 
 [MindHub 系列目录](/projects/mindhub/)
-
-上一篇　[把收藏连起来之后，我还想知道先用哪个](/posts/mindhub/from-graph-to-workflow/)

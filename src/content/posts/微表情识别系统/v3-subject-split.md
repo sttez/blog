@@ -71,8 +71,4 @@ V3 的汇总表采用后一种思路。先把每折留出事件的预测放回�
 
 ---
 
-[微表情识别系统系列目录](/projects/micro-expression-recognizer/) · MAF-BiLSTM 开发记录 2/4
-
-上一篇　[点完「数据预处理」，训练按钮该在什么时候亮？](/posts/微表情识别系统/v3-event-manifest/)
-
-下一篇　[32 帧人脸，31 份光流，第一帧该和谁配对？](/posts/微表情识别系统/v3-maf-bilstm/)
+[微表情识别系统系列目录](/projects/micro-expression-recognizer/)

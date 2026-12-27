@@ -80,8 +80,4 @@ x = torch.cat((x.new_zeros((x.size(0), 1, x.size(2))), x), dim=1)
 
 ---
 
-[微表情识别系统系列目录](/projects/micro-expression-recognizer/) · MAF-BiLSTM 开发记录 3/4
-
-上一篇　[同一段微表情翻转一次，能算两道测试题吗？](/posts/微表情识别系统/v3-subject-split/)
-
-下一篇　[缓存让 CPU 快了 4.2 倍，为什么我的 4060 没快？](/posts/微表情识别系统/v3-window-cache/)
+[微表情识别系统系列目录](/projects/micro-expression-recognizer/)

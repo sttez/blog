@@ -65,7 +65,3 @@ MindHub 沿用了已有的 `ai_summary` 字段。老记录里可能只有一段�
 ---
 
 [MindHub 系列目录](/projects/mindhub/)
-
-上一篇　[只记得「能把照片变小」，我该怎么找回收藏？](/posts/mindhub/finding-bookmarks/)
-
-下一篇　[把收藏连起来之后，我还想知道先用哪个](/posts/mindhub/from-graph-to-workflow/)

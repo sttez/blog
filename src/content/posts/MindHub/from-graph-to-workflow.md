@@ -71,7 +71,3 @@ author: sttez
 ---
 
 [MindHub 系列目录](/projects/mindhub/)
-
-上一篇　[打开十次，为什么要总结十次？](/posts/mindhub/one-summary/)
-
-下一篇　[MindHub 做完了，我把收藏夹清空了](/posts/mindhub/release-retrospective/)

@@ -77,6 +77,4 @@ data/cache_v3/
 
 ---
 
-[微表情识别系统系列目录](/projects/micro-expression-recognizer/) · MAF-BiLSTM 开发记录 1/4
-
-下一篇　[同一段微表情翻转一次，能算两道测试题吗？](/posts/微表情识别系统/v3-subject-split/)
+[微表情识别系统系列目录](/projects/micro-expression-recognizer/)
