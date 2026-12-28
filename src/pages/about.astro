@@ -1,5 +1,7 @@
 ---
 
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { getEntry, render } from "astro:content";
 import Markdown from "@components/misc/Markdown.astro";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
@@ -12,7 +14,11 @@ if (!aboutPost) {
 
 const { Content, headings } = await render(aboutPost);
 const title = "个人简历";
-const resumeUrl = "/assets/resume.pdf";
+const resumeVersion = createHash("sha256")
+	.update(readFileSync("public/assets/resume.pdf"))
+	.digest("hex")
+	.slice(0, 12);
+const resumeUrl = `/assets/resume.pdf?v=${resumeVersion}`;
 ---
 <MainGridLayout title={title} headings={headings}>
     <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative min-h-32">
